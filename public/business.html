@@ -134,6 +134,14 @@ details{margin-top:16px}summary{cursor:pointer;font:700 16px Oswald;text-transfo
 @media(max-width:820px){.fs{grid-template-columns:minmax(0,1fr) 90px}.fs .fb{grid-column:1/-1;grid-row:2}.mini{grid-template-columns:minmax(0,1fr)}}
 footer{padding:30px 0 50px;color:var(--mute);font-size:13px}
 @media(max-width:820px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.planpick{grid-template-columns:minmax(0,1fr)}}
+/* полосы прокрутки в стиле приложения */
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:rgba(17,20,43,.55);border:3px solid transparent;background-clip:padding-box;margin:6px 0}
+*::-webkit-scrollbar-thumb{background:rgba(240,106,166,.7);border:2px solid transparent;background-clip:padding-box;min-height:40px}
+*::-webkit-scrollbar-thumb:hover{background:#f06aa6;background-clip:padding-box}
+*::-webkit-scrollbar-thumb:active{background:#f6a6c9;background-clip:padding-box}
+*::-webkit-scrollbar-button,*::-webkit-scrollbar-corner{display:none;background:transparent}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:#f06aa6 rgba(17,20,43,.55)}}
 </style>
 </head>
 <body>

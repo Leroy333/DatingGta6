@@ -38,6 +38,14 @@ input:focus-visible,select:focus-visible{outline:none}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
 .top h1{margin:0}.top .sp{margin-left:auto}
 @media(max-width:760px){.v{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.v .info{grid-column:1/-1}.v .btn{grid-column:1/-1}}
+/* полосы прокрутки в стиле приложения */
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:rgba(17,20,43,.55);border:3px solid transparent;background-clip:padding-box;margin:6px 0}
+*::-webkit-scrollbar-thumb{background:rgba(240,106,166,.7);border:2px solid transparent;background-clip:padding-box;min-height:40px}
+*::-webkit-scrollbar-thumb:hover{background:#f06aa6;background-clip:padding-box}
+*::-webkit-scrollbar-thumb:active{background:#f6a6c9;background-clip:padding-box}
+*::-webkit-scrollbar-button,*::-webkit-scrollbar-corner{display:none;background:transparent}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:#f06aa6 rgba(17,20,43,.55)}}
 </style>
 </head>
 <body>

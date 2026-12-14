@@ -167,6 +167,14 @@ body.picking #panel,body.picking #sheet{display:none}
 .duo{display:grid;grid-template-columns:.8fr 1.1fr 1.1fr;gap:18px}
 @media(max-width:640px){#panel{top:auto;bottom:80px;left:8px;right:8px;width:auto;height:56%}#sheet{top:auto;bottom:80px;right:8px;left:8px;width:auto}.hud .clock{font-size:20px}.logo h1{font-size:18px}.logo small{display:none}#nav button{padding:8px 10px;font-size:13px}.qc h3{font-size:21px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* полосы прокрутки в стиле приложения */
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:rgba(17,20,43,.55);border:3px solid transparent;background-clip:padding-box;margin:6px 0}
+*::-webkit-scrollbar-thumb{background:rgba(240,106,166,.7);border:2px solid transparent;background-clip:padding-box;min-height:40px}
+*::-webkit-scrollbar-thumb:hover{background:#f06aa6;background-clip:padding-box}
+*::-webkit-scrollbar-thumb:active{background:#f6a6c9;background-clip:padding-box}
+*::-webkit-scrollbar-button,*::-webkit-scrollbar-corner{display:none;background:transparent}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:#f06aa6 rgba(17,20,43,.55)}}
 </style>
 </head>
 <body>
