@@ -12,23 +12,39 @@ body{margin:0;background:#1d2140;color:#fff;font:15px/1.5 Inter,system-ui,sans-s
 .wrap{max-width:1100px;margin:0 auto;padding:20px}
 h1{font:700 30px Oswald;text-transform:uppercase;margin:0 0 14px}
 button,input,select{font:inherit;color:inherit}
-input,select{background:#1c2038;border:1px solid #3c4266;padding:8px 10px;min-height:40px}
-select option{background:#272c47}
-.btn{border:0;background:#f06aa6;color:#fff;padding:8px 14px;min-height:40px;font:700 14px Oswald;text-transform:uppercase;cursor:pointer}
-.v{background:#272c47;padding:14px;margin:10px 0;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:14px;align-items:center;border-left:4px solid #3c4266}
+input,select{width:100%;background:transparent;border:0;border-bottom:1.5px solid rgba(255,255,255,.16);border-radius:0;padding:6px 0 8px;font-size:16px;color:#fff;outline:none;-webkit-appearance:none;appearance:none;transition:border-color .2s,box-shadow .2s}
+input::placeholder{color:rgba(255,255,255,.3)}
+input:hover,select:hover{border-bottom-color:rgba(255,255,255,.32)}
+input:focus,select:focus{border-bottom-color:#f06aa6;box-shadow:0 1px 0 #f06aa6}
+select{cursor:pointer;padding-right:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23f6a6c9' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 0 center/18px no-repeat}
+select option{background:#272c47;color:#fff}
+label{display:block;font:600 12px Inter;color:#a7aecb;margin-bottom:2px}
+.f:focus-within label{color:#f6a6c9}
+:focus-visible{outline:3px solid #2fd3bd;outline-offset:2px}
+input:focus-visible,select:focus-visible{outline:none}
+.btn{border:0;background:#f06aa6;color:#fff;padding:8px 18px;min-height:44px;font:700 14px Oswald;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.btn.g{background:#3c4266}
+.login{display:flex;gap:16px;align-items:flex-end;max-width:520px}
+.login .f{flex:1}
+.v{background:#272c47;padding:16px 18px;margin:10px 0;display:grid;grid-template-columns:minmax(0,1fr) 170px 130px 130px;gap:22px;align-items:end;border-left:4px solid #3c4266}
 .v.pending{border-left-color:#ffcf4a}.v.active{border-left-color:#2fd3bd}
+.v .info{align-self:center}
 .v h3{margin:0;font:700 18px Oswald;text-transform:uppercase}
 .v p{margin:2px 0;color:#a7aecb;font-size:13px}
-.v .row{display:flex;gap:6px;flex-wrap:wrap}
+.v select.pending{color:#ffcf4a}.v select.active{color:#2fd3bd}.v select.paused{color:#a7aecb}
+.v .btn{width:100%}
+.v .btn.saved{background:#2fd3bd;color:#053a33}
 .note{color:#a7aecb;font-size:13px}
-@media(max-width:700px){.v{grid-template-columns:minmax(0,1fr)}}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.top h1{margin:0}.top .sp{margin-left:auto}
+@media(max-width:760px){.v{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.v .info{grid-column:1/-1}.v .btn{grid-column:1/-1}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Модерация партнёров</h1>
-  <form id="f" style="display:flex;gap:8px;flex-wrap:wrap"><input id="k" type="password" placeholder="Ключ администратора" autocomplete="off" style="flex:1"><button class="btn">Войти</button></form>
-  <p class="note">Ключ задаётся переменной ADMIN_TOKEN. Если она не задана, сервер печатает ключ в лог при запуске.</p>
+  <div class="top"><h1>Модерация партнёров</h1><button class="btn g sp" id="out" hidden>Выйти</button></div>
+  <form id="f"><div class="login"><div class="f"><label for="k">Ключ администратора</label><input id="k" type="password" autocomplete="off"></div><button class="btn">Войти</button></div>
+  <p class="note">Ключ задаётся переменной ADMIN_TOKEN. Если она не задана, сервер печатает ключ в лог при запуске.</p></form>
   <div id="list"></div>
 </div>
 <script>
@@ -41,16 +57,21 @@ async function api(m,u,b){const r=await fetch(u,{method:m,headers:{'Content-Type
 async function load(){
   try{
     const d=await api('GET','/api/admin/venues');sessionStorage.setItem('tmn-admin',key);
-    $('#list').innerHTML=d.venues.map(v=>`<div class="v ${v.status}"><div><h3>${esc(v.name)}${v.demo?' · демо':''}</h3><p>${esc(v.offer)}</p><p>${esc(v.address)} · контакт: ${esc(v.contact||'—')} · пар пришло: ${v.visits}</p></div>
-      <div class="row"><select data-s="${v.id}">${Object.entries(ST).map(([k,n])=>`<option value="${k}" ${v.status===k?'selected':''}>${n}</option>`).join('')}</select>
-      <select data-p="${v.id}">${Object.entries(d.plans).map(([k,p])=>`<option value="${k}" ${v.plan===k?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+    $('#f').hidden=true;$('#out').hidden=false;
+    $('#list').innerHTML=d.venues.map(v=>`<div class="v ${v.status}"><div class="info"><h3>${esc(v.name)}${v.demo?' · демо':''}</h3><p>${esc(v.offer)}</p><p>${esc(v.address||'Адрес не указан')} · контакт: ${esc(v.contact||'—')} · пар пришло: ${+v.visits}</p></div>
+      <div class="f"><label for="s${v.id}">Статус</label><select id="s${v.id}" data-s="${v.id}" class="${v.status}">${Object.entries(ST).map(([k,n])=>`<option value="${k}" ${v.status===k?'selected':''}>${n}</option>`).join('')}</select></div>
+      <div class="f"><label for="p${v.id}">Тариф</label><select id="p${v.id}" data-p="${v.id}">${Object.entries(d.plans).map(([k,p])=>`<option value="${k}" ${v.plan===k?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
       <button class="btn" data-save="${v.id}">Сохранить</button></div>`).join('')||'<p class="note">Заявок нет.</p>';
-  }catch(e){$('#list').innerHTML=`<p class="note">${esc(e.message)}</p>`}
+  }catch(e){$('#f').hidden=false;$('#out').hidden=true;$('#list').innerHTML=`<p class="note">${esc(e.message)}</p>`}
 }
 $('#f').onsubmit=e=>{e.preventDefault();key=$('#k').value.trim();load()};
+$('#out').onclick=()=>{sessionStorage.removeItem('tmn-admin');key='';$('#k').value='';$('#f').hidden=false;$('#out').hidden=true;$('#list').innerHTML=''};
+document.addEventListener('change',e=>{if(e.target.dataset.s)e.target.className=e.target.value});
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-save]');if(!b)return;const id=b.dataset.save;
-  try{await api('POST','/api/admin/venues/'+id,{status:$(`[data-s="${id}"]`).value,plan:$(`[data-p="${id}"]`).value});b.textContent='Сохранено';setTimeout(load,600)}catch(err){b.textContent=err.message}
+  b.disabled=true;
+  try{await api('POST','/api/admin/venues/'+id,{status:$(`[data-s="${id}"]`).value,plan:$(`[data-p="${id}"]`).value});b.textContent='Сохранено';b.classList.add('saved');setTimeout(load,900)}
+  catch(err){b.textContent='Ошибка';b.title=err.message;b.disabled=false}
 });
 if(key)load();
 }
