@@ -6,17 +6,18 @@
 <title>Миссии любви для бизнеса — Тюмень</title>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family="GTA Russian",Oswald:wght@500;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="fonts.css" rel="stylesheet">
 <style>
 :root{--bg:#1d2140;--card:#272c47;--card2:#323857;--pink:#f06aa6;--pinkL:#f6a6c9;--gold:#ffcf4a;--teal:#2fd3bd;--mute:#a7aecb;--line:#3c4266}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:#fff;font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Oswald,Impact,sans-serif;text-transform:uppercase;margin:0;line-height:1.05}
+h1,h2,h3{font-family:"GTA Russian",Oswald,Impact,sans-serif;text-transform:uppercase;margin:0;line-height:1.05}
 a{color:var(--pinkL)}
 button,input,textarea,select{font:inherit;color:inherit}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
 header.top{display:flex;align-items:center;gap:12px;padding:14px 0}
-header.top .logo{font:700 20px Oswald;text-transform:uppercase}
+header.top .logo{font:700 20px "GTA Russian",Oswald;text-transform:uppercase}
 header.top .logo b{color:var(--pinkL)}
 header.top .sp{margin-left:auto}
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center;padding:30px 0 50px}
@@ -25,10 +26,10 @@ header.top .sp{margin-left:auto}
 .hero p{color:#dfe3f7;font-size:18px;max-width:34em}
 .steps{display:grid;gap:10px}
 .step{display:flex;gap:14px;align-items:center;background:var(--card);padding:14px 16px;border-left:4px solid var(--gold)}
-.step i{flex:none;width:44px;height:44px;border-radius:50%;background:var(--gold);color:#262b45;display:grid;place-items:center;font:700 20px Oswald;font-style:normal}
-.step b{display:block;font:700 17px Oswald;text-transform:uppercase}
+.step i{flex:none;width:44px;height:44px;border-radius:50%;background:var(--gold);color:#262b45;display:grid;place-items:center;font:700 20px "GTA Russian",Oswald;font-style:normal}
+.step b{display:block;font:700 17px "GTA Russian",Oswald;text-transform:uppercase}
 .step span{color:var(--mute);font-size:14px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;padding:12px 20px;min-height:46px;font:700 16px Oswald;text-transform:uppercase;background:var(--pink);color:#fff;cursor:pointer;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;padding:12px 20px;min-height:46px;font:700 16px "GTA Russian",Oswald;text-transform:uppercase;background:var(--pink);color:#fff;cursor:pointer;text-decoration:none}
 .btn.g{background:var(--line)}.btn.gold{background:var(--gold);color:#262b45}
 .btn:disabled{opacity:.5}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
@@ -39,10 +40,10 @@ section>h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
 .plan{background:var(--card);padding:20px;border-top:4px solid var(--line);display:flex;flex-direction:column}
 .plan.hit{border-top-color:var(--gold)}
 .plan h3{font-size:24px}
-.plan .price{font:700 34px Oswald;margin:6px 0 10px}.plan .price small{font-size:15px;color:var(--mute)}
+.plan .price{font:700 34px "GTA Russian",Oswald;margin:6px 0 10px}.plan .price small{font-size:15px;color:var(--mute)}
 .plan ul{margin:0 0 16px;padding-left:18px;color:#dfe3f7;flex:1}
 .plan li{margin:4px 0}
-.plan .tag{align-self:flex-start;background:var(--gold);color:#262b45;font:700 12px Oswald;text-transform:uppercase;padding:2px 8px;margin-bottom:8px}
+.plan .tag{align-self:flex-start;background:var(--gold);color:#262b45;font:700 12px "GTA Russian",Oswald;text-transform:uppercase;padding:2px 8px;margin-bottom:8px}
 .box{background:var(--card);padding:22px;border-top:3px solid var(--pink)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
 label{display:block;font:600 12px Inter;color:var(--mute);margin:16px 0 2px}
@@ -58,16 +59,16 @@ textarea{resize:vertical;min-height:60px}
 .logo-pick .ava{width:64px;height:64px;border-radius:50%;border:1.5px dashed var(--gold);display:grid;place-items:center;background-size:cover;background-position:center;color:var(--gold);font-size:24px}
 .sr{position:absolute;width:1px;height:1px;opacity:0}
 .planpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
-.planpick button{background:#1c2038;border:1px solid var(--line);padding:8px;min-height:52px;cursor:pointer;color:#fff;font:700 14px Oswald;text-transform:uppercase}
+.planpick button{background:#1c2038;border:1px solid var(--line);padding:8px;min-height:52px;cursor:pointer;color:#fff;font:700 14px "GTA Russian",Oswald;text-transform:uppercase}
 .planpick button small{display:block;font:600 12px Inter;color:var(--mute);text-transform:none}
 .planpick button.on{border-color:var(--gold);background:rgba(255,207,74,.12)}
 /* dashboard */
-.status{display:inline-block;font:700 13px Oswald;text-transform:uppercase;padding:3px 10px}
+.status{display:inline-block;font:700 13px "GTA Russian",Oswald;text-transform:uppercase;padding:3px 10px}
 .status.pending{background:var(--gold);color:#262b45}.status.active{background:var(--teal);color:#053a33}.status.paused{background:var(--line)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0}
 .kpi{background:var(--card);padding:16px 18px}
 .kpi span{display:block;color:var(--mute);font-size:14px}
-.kpi strong{display:block;font:700 44px Oswald;line-height:1.1}
+.kpi strong{display:block;font:700 44px "GTA Russian",Oswald;line-height:1.1}
 .kpi small{color:var(--mute)}
 .kpi.main{background:var(--gold);color:#262b45}.kpi.main span,.kpi.main small{color:#4a4230}
 .chart{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;align-items:end;height:170px;padding-top:10px}
@@ -79,14 +80,14 @@ textarea{resize:vertical;min-height:60px}
 .legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:8px}
 .legend i{display:inline-block;width:10px;height:10px;margin-right:6px}
 .redeem{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
-.redeem input{font:700 28px Oswald;letter-spacing:.2em;text-transform:uppercase;max-width:240px}
+.redeem input{font:700 28px "GTA Russian",Oswald;letter-spacing:.2em;text-transform:uppercase;max-width:240px}
 .result{margin-top:12px;padding:10px 14px;display:none}
 .result.ok{display:block;background:rgba(47,211,189,.15);border-left:4px solid var(--teal)}
 .result.err{display:block;background:rgba(240,106,166,.15);border-left:4px solid var(--pink)}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line)}
 th{color:var(--mute);font-weight:600}
-details{margin-top:16px}summary{cursor:pointer;font:700 16px Oswald;text-transform:uppercase;padding:10px 0}
+details{margin-top:16px}summary{cursor:pointer;font:700 16px "GTA Russian",Oswald;text-transform:uppercase;padding:10px 0}
 .key{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .key code{background:#1c2038;padding:6px 10px;overflow-wrap:anywhere}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--card);border-left:4px solid var(--pink);padding:10px 16px;display:none;z-index:50;box-shadow:0 8px 20px rgba(0,0,0,.4)}
@@ -118,7 +119,7 @@ details{margin-top:16px}summary{cursor:pointer;font:700 16px Oswald;text-transfo
 .fl b{display:block;font-size:15px}.fl small{color:var(--mute);font-size:12px}
 .fb{height:22px;background:#1c2038}
 .fbar{height:100%;background:var(--gold);border-radius:0 4px 4px 0}
-.fv strong{display:block;font:700 22px Oswald;line-height:1}.fv small{color:var(--mute);font-size:12px}
+.fv strong{display:block;font:700 22px "GTA Russian",Oswald;line-height:1}.fv small{color:var(--mute);font-size:12px}
 .gbar{display:flex;gap:2px;height:26px;margin:4px 0 8px}
 .gbar div{min-width:2px}
 .gbar div:first-child{border-radius:4px 0 0 4px}.gbar div:last-child{border-radius:0 4px 4px 0}
@@ -127,7 +128,7 @@ details{margin-top:16px}summary{cursor:pointer;font:700 16px Oswald;text-transfo
 .hb span{color:var(--mute)}.hb b{text-align:end}
 .hb div{height:14px;background:#1c2038}.hb i{display:block;height:100%;background:var(--gold);border-radius:0 4px 4px 0}
 .mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
-.mini strong{display:block;font:700 28px Oswald;line-height:1.1}
+.mini strong{display:block;font:700 28px "GTA Russian",Oswald;line-height:1.1}
 .mini span{color:var(--mute);font-size:13px}
 .acts td:not(:first-child),.acts th:not(:first-child){text-align:end;white-space:nowrap}
 #tip{position:absolute;z-index:60;display:none;background:#11142b;color:#fff;font-size:13px;padding:6px 10px;pointer-events:none;box-shadow:0 6px 16px rgba(0,0,0,.4);white-space:nowrap}

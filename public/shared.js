@@ -96,7 +96,7 @@ const VENUE_CSS=`.vm{position:relative;width:52px;height:52px;cursor:pointer}
 .vm-c svg{width:24px;height:24px;fill:#fff}
 .vm-s{position:absolute;right:-4px;top:-4px;width:22px;height:22px;border-radius:50%;background:#ffcf4a;border:2px solid #262b45;display:grid;place-items:center}
 .vm-s svg{width:12px;height:12px;fill:#262b45}
-.vm-n{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:#262b45;color:#ffcf4a;font:700 11px Oswald,sans-serif;text-transform:uppercase;padding:2px 7px;white-space:nowrap;border:1.5px solid #ffcf4a}
+.vm-n{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:#262b45;color:#ffcf4a;font:700 11px "GTA Russian",Oswald,sans-serif;text-transform:uppercase;padding:2px 7px;white-space:nowrap;border:1.5px solid #ffcf4a}
 .vm.top{width:62px;height:62px}.vm.top .vm-c{width:62px;height:62px}.vm.top .vm-n{top:66px}
 .far .vm:not(.top){display:none}`;
 document.head.insertAdjacentHTML('beforeend',`<style>${VENUE_CSS}</style>`);

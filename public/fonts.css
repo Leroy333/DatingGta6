@@ -1,0 +1,11 @@
+/* GTA Russian — freeware (Pricedown by Ray Larabie, кириллица Peter Shadow).
+   Файл шрифта положите в public/fonts/ под любым из имён ниже. Пока файла нет, работает запасной Oswald. */
+@font-face{
+  font-family:"GTA Russian";
+  src:local("GTA Russian"),local("GTARussian-Regular"),
+      url(fonts/gta-russian.woff2) format("woff2"),
+      url(fonts/gta-russian.woff) format("woff"),
+      url(fonts/gta-russian.ttf) format("truetype"),
+      url(fonts/gta-russian.otf) format("opentype");
+  font-weight:100 900;font-style:normal;font-display:swap;
+}
