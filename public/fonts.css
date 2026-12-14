@@ -8,4 +8,5 @@
       url(fonts/gta-russian.ttf) format("truetype"),
       url(fonts/gta-russian.otf) format("opentype");
   font-weight:100 900;font-style:normal;font-display:swap;
+  size-adjust:128%; /* глифы у шрифта мельче обычных — выравниваем под остальной интерфейс */
 }
