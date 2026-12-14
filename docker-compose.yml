@@ -18,6 +18,7 @@ services:
     build: .
     environment:
       DATABASE_URL: postgres://tmn:tmn@db:5432/tmn
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}   # ключ для /admin.html; пусто — сгенерируется и напечатается в лог
     ports:
       - "8080:8080"
     depends_on:

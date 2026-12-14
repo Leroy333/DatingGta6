@@ -3,12 +3,14 @@ import pg from 'pg';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DEMO_PEOPLE, DEMO_TASKS } from './seed.js';
+import { DEMO_PEOPLE, DEMO_TASKS, DEMO_VENUES } from './seed.js';
+import { PLANS, VENUE_CATS } from './plans.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = +process.env.PORT || 8080;
 const PUBLIC_DIR = process.env.PUBLIC_DIR || path.join(__dirname, 'public');
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const TZ = process.env.APP_TZ || 'Asia/Yekaterinburg';   // Тюмень, UTC+5: «сегодня» и даты в статистике
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, options: `-c timezone=${TZ}` });
 const q = (text, params) => pool.query(text, params);
 
 // Только Тюмень
@@ -16,6 +18,11 @@ const B = { minLat: 57.03, maxLat: 57.27, minLng: 65.30, maxLng: 65.80 };
 const ICONS = ['heart', 'coffee', 'food', 'bar', 'home', 'shirt', 'gift', 'film', 'shop', 'sport'];
 const DEMO_REPLY_MS = 3000;
 const DEMO_DONE_MS = 9000;
+const VISIT_BONUS = 20;           // респект паре за подтверждённый визит к партнёру
+const ADMIN_TOKEN = process.env.ADMIN_TOKEN || crypto.randomBytes(12).toString('base64url');
+if (!process.env.ADMIN_TOKEN) console.log(`ADMIN_TOKEN not set, generated for this run: ${ADMIN_TOKEN}`);
+const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const genCode = () => Array.from({ length: 6 }, () => CODE_ABC[crypto.randomInt(CODE_ABC.length)]).join('');
 
 // ---------- база ----------
 async function waitForDb() {
@@ -74,7 +81,43 @@ async function migrate() {
     );
     create index if not exists quests_from on quests(from_id);
     create index if not exists quests_to on quests(to_id);
+
+    create table if not exists venues (
+      id          serial primary key,
+      owner_token text unique,
+      name        text not null,
+      category    text not null default 'food',
+      descr       text not null default '',
+      address     text not null default '',
+      offer       text not null default '',
+      contact     text not null default '',
+      logo        text,
+      lat         double precision not null,
+      lng         double precision not null,
+      plan        text not null default 'start',
+      status      text not null default 'pending',
+      created_at  timestamptz not null default now()
+    );
+    create table if not exists venue_events (
+      id         bigserial primary key,
+      venue_id   int not null references venues(id) on delete cascade,
+      kind       text not null,
+      user_id    int references users(id) on delete set null,
+      created_at timestamptz not null default now()
+    );
+    create index if not exists venue_events_v on venue_events(venue_id, created_at);
+    alter table quests add column if not exists venue_id int references venues(id) on delete set null;
+    alter table quests add column if not exists code text;
+    create unique index if not exists quests_code on quests(venue_id, code) where code is not null;
   `);
+  const { rows: [vc] } = await q('select count(*)::int n from venues where owner_token is null');
+  if (!vc.n) {
+    for (const v of DEMO_VENUES) {
+      await q(`insert into venues(name,category,descr,address,offer,lat,lng,plan,status) values($1,$2,$3,$4,$5,$6,$7,$8,'active')`,
+        [v.name, v.category, v.descr, v.address, v.offer, v.lat, v.lng, v.plan]);
+    }
+    console.log(`seeded ${DEMO_VENUES.length} demo venues`);
+  }
   const { rows } = await q('select count(*)::int n from users where is_demo');
   if (!rows[0].n) {
     for (const p of DEMO_PEOPLE) {
@@ -142,7 +185,120 @@ app.post('/api/register', wrap(async (req, res) => {
   res.status(201).json({ token });
 }));
 
+// ---------- бизнес-кабинет ----------
+const venueIn = b => ({
+  name: str(b.name, 60, true, 'Название'),
+  category: oneOf(b.category, VENUE_CATS, 'food'),
+  descr: str(b.descr, 300),
+  address: str(b.address, 120),
+  offer: str(b.offer, 140, true, 'Спецпредложение для пар'),
+  contact: str(b.contact, 80, true, 'Контакт для связи'),
+  logo: photoOf(b.logo),
+  plan: oneOf(b.plan, Object.keys(PLANS), 'start'),
+});
+const publicVenue = v => ({ id: String(v.id), name: v.name, category: v.category, descr: v.descr, address: v.address, offer: v.offer, contact: v.contact, logo: v.logo, lat: v.lat, lng: v.lng, plan: v.plan, status: v.status });
+async function bizAuth(req, res, next) {
+  try {
+    const t = req.get('x-biz-token');
+    const { rows: [v] } = t ? await q('select * from venues where owner_token=$1', [t]) : { rows: [] };
+    if (!v) return res.status(401).json({ error: 'Кабинет не найден' });
+    req.venue = v; next();
+  } catch (e) { next(e); }
+}
+const logEvent = (venueId, kind, userId) => q('insert into venue_events(venue_id,kind,user_id) values($1,$2,$3)', [venueId, kind, userId]).catch(e => console.error('event', e));
+
+app.get('/api/plans', (req, res) => res.json({ plans: PLANS, bonus: VISIT_BONUS }));
+
+app.post('/api/biz/register', wrap(async (req, res) => {
+  const b = req.body || {}, v = venueIn(b);
+  const [lat, lng] = coords(b.lat, b.lng);
+  const token = crypto.randomBytes(24).toString('base64url');
+  await q(`insert into venues(owner_token,name,category,descr,address,offer,contact,logo,lat,lng,plan) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+    [token, v.name, v.category, v.descr, v.address, v.offer, v.contact, v.logo, lat, lng, v.plan]);
+  res.status(201).json({ token });
+}));
+
+app.get('/api/biz/me', bizAuth, wrap(async (req, res) => {
+  const v = req.venue;
+  const totals = await q(`select kind, count(*)::int n, (count(*) filter (where created_at > now() - interval '7 days'))::int week
+    from venue_events where venue_id=$1 group by kind`, [v.id]);
+  const days = await q(`select to_char(d,'YYYY-MM-DD') d,
+      count(e.id) filter (where e.kind='view')::int view,
+      count(e.id) filter (where e.kind='quest')::int quest,
+      count(e.id) filter (where e.kind='redeem')::int redeem
+    from generate_series(current_date - 13, current_date, interval '1 day') d
+    left join venue_events e on e.venue_id=$1 and e.created_at::date = d::date
+    group by d order by d`, [v.id]);
+  const recent = await q(`select qs.title, qs.status, to_char(qs.created_at,'DD.MM HH24:MI') at, f.name from_name, t.name to_name
+    from quests qs join users f on f.id=qs.from_id left join users t on t.id=qs.to_id
+    where qs.venue_id=$1 order by qs.created_at desc limit 10`, [v.id]);
+  const stat = Object.fromEntries(['view', 'quest', 'redeem'].map(k => [k, { total: 0, week: 0 }]));
+  totals.rows.forEach(r => { stat[r.kind] = { total: r.n, week: r.week }; });
+  res.json({ venue: publicVenue(v), plan: PLANS[v.plan], stats: stat, days: days.rows, recent: recent.rows });
+}));
+
+app.patch('/api/biz/me', bizAuth, wrap(async (req, res) => {
+  const b = req.body || {}, v = venueIn(b), cur = req.venue;
+  const [lat, lng] = coords(b.lat, b.lng);
+  // смена тарифа — снова на модерацию (оплата/подтверждение у администратора)
+  const status = v.plan !== cur.plan ? 'pending' : cur.status;
+  await q(`update venues set name=$2,category=$3,descr=$4,address=$5,offer=$6,contact=$7,logo=$8,lat=$9,lng=$10,plan=$11,status=$12 where id=$1`,
+    [cur.id, v.name, v.category, v.descr, v.address, v.offer, v.contact, v.logo, lat, lng, v.plan, status]);
+  res.json({ ok: true, status });
+}));
+
+app.post('/api/biz/redeem', bizAuth, wrap(async (req, res) => {
+  const v = req.venue;
+  if (v.status !== 'active') throw new Bad('Заведение ещё не активировано', 403);
+  if (!PLANS[v.plan].codes) throw new Bad('Коды визита доступны на тарифе «Бизнес» и выше', 403);
+  const code = String(req.body?.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length !== 6) throw new Bad('Код — 6 символов');
+  const r = await q(`update quests set status='done' where venue_id=$1 and code=$2 and to_id is not null and status<>'done'
+    returning title, reward, from_id, to_id`, [v.id, code]);
+  if (!r.rowCount) {
+    const { rows: [x] } = await q('select status from quests where venue_id=$1 and code=$2', [v.id, code]);
+    throw new Bad(x ? (x.status === 'done' ? 'Этот код уже использован' : 'Квест ещё никто не принял') : 'Код не найден', 404);
+  }
+  const t = r.rows[0];
+  await q('update users set respect=respect+$2 where id=$1', [t.to_id, t.reward * 10 + VISIT_BONUS]);
+  await q('update users set respect=respect+5 where id=$1', [t.from_id]);
+  await logEvent(v.id, 'redeem', t.to_id);
+  const { rows: names } = await q('select id,name from users where id = any($1)', [[t.from_id, t.to_id]]);
+  const nm = id => names.find(n => n.id === id)?.name || '';
+  res.json({ ok: true, title: t.title, couple: `${nm(t.from_id)} и ${nm(t.to_id)}` });
+}));
+
+// ---------- модерация (администратор) ----------
+function adminAuth(req, res, next) {
+  const t = req.get('x-admin-token') || '';
+  const a = Buffer.from(t), b = Buffer.from(ADMIN_TOKEN);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.status(401).json({ error: 'Неверный ключ администратора' });
+  next();
+}
+app.get('/api/admin/venues', adminAuth, wrap(async (req, res) => {
+  const { rows } = await q(`select v.*, (select count(*)::int from venue_events e where e.venue_id=v.id and kind='redeem') visits
+    from venues v order by case status when 'pending' then 0 when 'active' then 1 else 2 end, created_at desc`);
+  res.json({ venues: rows.map(v => ({ ...publicVenue(v), demo: !v.owner_token, visits: v.visits, created: v.created_at })), plans: PLANS });
+}));
+app.post('/api/admin/venues/:id', adminAuth, wrap(async (req, res) => {
+  const status = oneOf(req.body?.status, ['pending', 'active', 'paused'], null);
+  const plan = oneOf(req.body?.plan, Object.keys(PLANS), null);
+  if (!status || !plan) throw new Bad('Укажите статус и тариф');
+  const r = await q('update venues set status=$2, plan=$3 where id=$1', [num(req.params.id, 1, 2 ** 31 - 1, 'id'), status, plan]);
+  if (!r.rowCount) throw new Bad('Заведение не найдено', 404);
+  res.json({ ok: true });
+}));
+
 app.use('/api', auth);
+
+app.post('/api/venues/:id/view', wrap(async (req, res) => {
+  const id = num(req.params.id, 1, 2 ** 31 - 1, 'id');
+  // одна засчитанная просмотр-карточка на пользователя в день
+  await q(`insert into venue_events(venue_id,kind,user_id)
+    select $1,'view',$2 where exists(select 1 from venues where id=$1 and status='active')
+      and not exists(select 1 from venue_events where venue_id=$1 and kind='view' and user_id=$2 and created_at::date=current_date)`, [id, req.user.id]);
+  res.json({ ok: true });
+}));
 
 app.patch('/api/me', wrap(async (req, res) => {
   const b = req.body || {}, u = req.user;
@@ -171,18 +327,30 @@ app.get('/api/state', wrap(async (req, res) => {
     order by u.is_demo, u.created_at desc
     limit 300`, [me.id, me.look]);
   const quests = await q(`
-    select qs.id, qs.title, qs.descr, qs.reward, qs.icon, qs.place, qs.lat, qs.lng, qs.status,
+    select qs.id, qs.title, qs.descr, qs.reward, qs.icon, qs.place, qs.lat, qs.lng, qs.status, qs.code,
       extract(epoch from qs.created_at)*1000 ts,
       case when qs.from_id=$1 then 'out' else 'in' end dir,
-      o.id::text o_id, o.name o_name, o.photo o_photo
+      o.id::text o_id, o.name o_name, o.photo o_photo,
+      v.id::text v_id, v.name v_name, v.offer v_offer
     from quests qs
     left join users o on o.id = case when qs.from_id=$1 then qs.to_id else qs.from_id end
+    left join venues v on v.id = qs.venue_id
     where qs.from_id=$1 or qs.to_id=$1
     order by qs.created_at desc`, [me.id]);
+  const venues = await q(`
+    select id::text id, name, category, descr, address, offer, logo, lat, lng, plan, owner_token is null demo
+    from venues where status='active'
+    order by case plan when 'premium' then 0 when 'business' then 1 else 2 end, created_at`);
   res.json({
     me: publicMe(me),
     people: people.rows,
-    quests: quests.rows.map(({ o_id, o_name, o_photo, ts, ...r }) => ({ ...r, ts: Math.round(+ts), other: o_id ? { id: o_id, name: o_name, photo: o_photo } : null })),
+    venues: venues.rows.map(v => ({ ...v, ideas: PLANS[v.plan].ideas, codes: PLANS[v.plan].codes })),
+    bonus: VISIT_BONUS,
+    quests: quests.rows.map(({ o_id, o_name, o_photo, v_id, v_name, v_offer, ts, ...r }) => ({
+      ...r, ts: Math.round(+ts),
+      other: o_id ? { id: o_id, name: o_name, photo: o_photo } : null,
+      venue: v_id ? { id: v_id, name: v_name, offer: v_offer } : null,
+    })),
   });
 }));
 
@@ -226,10 +394,19 @@ app.post('/api/quests', wrap(async (req, res) => {
     const { rows: [m] } = await q(`select exists(select 1 from likes where from_id=$1 and to_id=$2) and exists(select 1 from likes where from_id=$2 and to_id=$1) v`, [me.id, to]);
     if (!m.v) throw new Bad('Квест можно отправить только взаимной симпатии', 403);
   }
-  const [lat, lng] = coords(b.lat, b.lng);
+  let venue = null;
+  if (b.venue) {
+    const { rows: [v] } = await q(`select * from venues where id=$1 and status='active'`, [num(b.venue, 1, 2 ** 31 - 1, 'заведение')]);
+    if (!v) throw new Bad('Заведение не найдено', 404);
+    venue = v;
+  }
+  const [lat, lng] = venue ? [venue.lat, venue.lng] : coords(b.lat, b.lng);
   const id = crypto.randomBytes(8).toString('base64url');
-  await q(`insert into quests(id,from_id,to_id,title,descr,reward,icon,place,lat,lng) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
-    [id, me.id, to, str(b.title, 60, true, 'Название'), str(b.desc, 300), Math.round(num(b.reward, 1, 3, 'награда')), oneOf(b.icon, ICONS, 'heart'), str(b.place, 60), lat, lng]);
+  const code = venue && PLANS[venue.plan].codes ? genCode() : null;
+  await q(`insert into quests(id,from_id,to_id,title,descr,reward,icon,place,lat,lng,venue_id,code) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+    [id, me.id, to, str(b.title, 60, true, 'Название'), str(b.desc, 300), Math.round(num(b.reward, 1, 3, 'награда')), oneOf(b.icon, ICONS, 'heart'),
+     venue ? venue.name : str(b.place, 60), lat, lng, venue?.id ?? null, code]);
+  if (venue) logEvent(venue.id, 'quest', me.id);
   if (to) {
     const { rows: [t] } = await q('select is_demo from users where id=$1', [to]);
     if (t?.is_demo) {

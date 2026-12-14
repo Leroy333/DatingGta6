@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Модерация партнёров</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#1d2140;color:#fff;font:15px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px}
+h1{font:700 30px Oswald;text-transform:uppercase;margin:0 0 14px}
+button,input,select{font:inherit;color:inherit}
+input,select{background:#1c2038;border:1px solid #3c4266;padding:8px 10px;min-height:40px}
+select option{background:#272c47}
+.btn{border:0;background:#f06aa6;color:#fff;padding:8px 14px;min-height:40px;font:700 14px Oswald;text-transform:uppercase;cursor:pointer}
+.v{background:#272c47;padding:14px;margin:10px 0;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:14px;align-items:center;border-left:4px solid #3c4266}
+.v.pending{border-left-color:#ffcf4a}.v.active{border-left-color:#2fd3bd}
+.v h3{margin:0;font:700 18px Oswald;text-transform:uppercase}
+.v p{margin:2px 0;color:#a7aecb;font-size:13px}
+.v .row{display:flex;gap:6px;flex-wrap:wrap}
+.note{color:#a7aecb;font-size:13px}
+@media(max-width:700px){.v{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Модерация партнёров</h1>
+  <form id="f" style="display:flex;gap:8px;flex-wrap:wrap"><input id="k" type="password" placeholder="Ключ администратора" autocomplete="off" style="flex:1"><button class="btn">Войти</button></form>
+  <p class="note">Ключ задаётся переменной ADMIN_TOKEN. Если она не задана, сервер печатает ключ в лог при запуске.</p>
+  <div id="list"></div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let key=sessionStorage.getItem('tmn-admin')||'';
+const ST={pending:'На модерации',active:'Активно',paused:'Пауза'};
+async function api(m,u,b){const r=await fetch(u,{method:m,headers:{'Content-Type':'application/json','X-Admin-Token':key},body:b?JSON.stringify(b):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Ошибка');return d}
+async function load(){
+  try{
+    const d=await api('GET','/api/admin/venues');sessionStorage.setItem('tmn-admin',key);
+    $('#list').innerHTML=d.venues.map(v=>`<div class="v ${v.status}"><div><h3>${esc(v.name)}${v.demo?' · демо':''}</h3><p>${esc(v.offer)}</p><p>${esc(v.address)} · контакт: ${esc(v.contact||'—')} · пар пришло: ${v.visits}</p></div>
+      <div class="row"><select data-s="${v.id}">${Object.entries(ST).map(([k,n])=>`<option value="${k}" ${v.status===k?'selected':''}>${n}</option>`).join('')}</select>
+      <select data-p="${v.id}">${Object.entries(d.plans).map(([k,p])=>`<option value="${k}" ${v.plan===k?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+      <button class="btn" data-save="${v.id}">Сохранить</button></div>`).join('')||'<p class="note">Заявок нет.</p>';
+  }catch(e){$('#list').innerHTML=`<p class="note">${esc(e.message)}</p>`}
+}
+$('#f').onsubmit=e=>{e.preventDefault();key=$('#k').value.trim();load()};
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-save]');if(!b)return;const id=b.dataset.save;
+  try{await api('POST','/api/admin/venues/'+id,{status:$(`[data-s="${id}"]`).value,plan:$(`[data-p="${id}"]`).value});b.textContent='Сохранено';setTimeout(load,600)}catch(err){b.textContent=err.message}
+});
+if(key)load();
+}
+</script>
+</body>
+</html>

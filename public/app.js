@@ -1,38 +1,5 @@
 {
-// ---------- иконки (24×24) ----------
-const IC={
- food:'M7 2v7.5A2.5 2.5 0 0 0 9 12v10h2V12a2.5 2.5 0 0 0 2-2.5V2h-1.5v6h-1V2h-1v6h-1V2zM17.5 2C15.6 2 14 4.5 14 8v5h2v9h2V2z',
- coffee:'M3 8h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 9h1.5a3.5 3.5 0 0 1 0 7h-2l.6-2h1.4a1.5 1.5 0 0 0 0-3H17zM2 20h16v2H2zM8 2c1 1.2 1 2.3 0 3.5M11.5 2c1 1.2 1 2.3 0 3.5',
- bar:'M3 3h18l-7.8 8.6V19H17v2H7v-2h3.8v-7.4z',
- shop:'M5 8h14l-1.2 13H6.2zM8.5 8V6.5a3.5 3.5 0 0 1 7 0V8h-1.8V6.5a1.7 1.7 0 0 0-3.4 0V8z',
- fun:'M12 1.8l3.1 6.4 7 .9-5.1 4.9 1.3 7L12 17.6 5.7 21l1.3-7L1.9 9.1l7-.9z',
- culture:'M12 1.5 2 6.5V9h20V6.5zM4 10.5h3v7H4zm6.5 0h3v7h-3zm6.5 0h3v7h-3zM2 19h20v3H2z',
- sport:'M2.5 9.5H4V7.5h3v9H4v-2H2.5zm19 0H20V7.5h-3v9h3v-2h1.5zM8 11h8v2H8z',
- heart:'M12 21.2S2.8 15.5 2.8 9A5.1 5.1 0 0 1 12 6a5.1 5.1 0 0 1 9.2 3c0 6.5-9.2 12.2-9.2 12.2z',
- home:'M12 2.5 1.5 12H5v9.5h5.2v-6h3.6v6H19V12h3.5zM12 9.3a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8z',
- shirt:'M8.3 2.5 1.8 6.6l3 4.4 2.3-1.2V21.5h9.8V9.8l2.3 1.2 3-4.4-6.5-4.1c-.6 1.7-2 2.7-3.7 2.7s-3.1-1-3.7-2.7z',
- gift:'M2.5 8h19v4.5h-19zM4 13.5h16V22H4zM10.8 8h2.4v14h-2.4zM12 8C10 4 6 3.8 6.6 6.8 7 8 9.5 8 12 8zm0 0c2-4 6-4.2 5.4-1.2C17 8 14.5 8 12 8z',
- film:'M2.5 4.5h19v15h-19zM4.3 6.3v2h2v-2zm0 4.7v2h2v-2zm0 4.7v2h2v-2zm13.4-9.4v2h2v-2zm0 4.7v2h2v-2zm0 4.7v2h2v-2zM8 6.3v11.4h8V6.3z',
- pin:'M12 1.5a7.5 7.5 0 0 0-7.5 7.5c0 5.4 7.5 13.5 7.5 13.5S19.5 14.4 19.5 9A7.5 7.5 0 0 0 12 1.5zm0 4.8a2.7 2.7 0 1 1 0 5.4 2.7 2.7 0 0 1 0-5.4z',
-};
-const svg=(k,cls='')=>`<svg viewBox="0 0 24 24" class="${cls}"><path fill-rule="evenodd" d="${IC[k]||IC.heart}"/></svg>`;
-
-const CATS=[
- {k:'food',n:'Еда',c:'#ff8a3d',cls:['restaurant','fast_food','cafe','ice_cream','bakery','food_court']},
- {k:'bar',n:'Бары',c:'#b05cff',cls:['bar','beer','pub','nightclub','alcohol_shop']},
- {k:'shop',n:'Шопинг',c:'#ff5c8a',cls:['shop','clothing_store','shoe','jewelry','gift','florist','cosmetics','department_store','mall','perfumery','mobile_phone','books','toys']},
- {k:'fun',n:'Развлечения',c:'#f2b705',cls:['cinema','theatre','attraction','zoo','amusement_park','entertainment','music','bowling_alley','water_park','playground','aquarium']},
- {k:'culture',n:'Культура',c:'#3d7bff',cls:['museum','art_gallery','library','monument','castle','arts_centre']},
- {k:'sport',n:'Спорт',c:'#19b37c',cls:['sports','stadium','swimming','fitness','fitness_centre','pitch','sports_centre','ice_rink','golf']},
-];
-const SUB={restaurant:'Ресторан',cafe:'Кафе',fast_food:'Фастфуд',ice_cream:'Мороженое',bakery:'Пекарня',food_court:'Фудкорт',bar:'Бар',pub:'Паб',beer:'Пивной бар',nightclub:'Ночной клуб',alcohol_shop:'Алкомаркет',
- shop:'Магазин',clothing_store:'Одежда',clothes:'Одежда',shoes:'Обувь',shoe:'Обувь',jewelry:'Ювелирный',gift:'Подарки',florist:'Цветы',cosmetics:'Косметика',perfumery:'Парфюмерия',mall:'Торговый центр',department_store:'Универмаг',books:'Книги',toys:'Игрушки',mobile_phone:'Телефоны',
- cinema:'Кинотеатр',theatre:'Театр',attraction:'Достопримечательность',zoo:'Зоопарк',amusement_park:'Парк аттракционов',bowling_alley:'Боулинг',water_park:'Аквапарк',playground:'Площадка',aquarium:'Океанариум',
- museum:'Музей',art_gallery:'Галерея',library:'Библиотека',monument:'Памятник',arts_centre:'Арт-центр',
- sports:'Спорт',sports_centre:'Спорткомплекс',stadium:'Стадион',swimming:'Бассейн',swimming_pool:'Бассейн',fitness:'Фитнес',fitness_centre:'Фитнес',pitch:'Спортплощадка',ice_rink:'Каток'};
-
-const BOUNDS=[[65.30,57.03],[65.80,57.27]];   // [lng,lat] — только Тюмень
-const CENTER=[65.541,57.153];
+const {IC,svg,cssUrl,CATS,SUB,BOUNDS,CENTER,PAL,shrinkImage}=TMN;
 const PLACES=[
  {n:'Мост Влюблённых',ll:[57.1577,65.5436]},
  {n:'Набережная Туры',ll:[57.1608,65.5468]},
@@ -70,6 +37,7 @@ const fail=e=>toast(e.message||'Ошибка');
 function norm(d){
   d.people.forEach(p=>{p.ll=[p.lat,p.lng];p.tags=p.tags||[]});
   d.quests.forEach(m=>{m.ll=[m.lat,m.lng]});
+  (d.venues||[]).forEach(v=>{v.ll=[v.lat,v.lng]});
   d.me.ll=d.me.lat!=null?[d.me.lat,d.me.lng]:null;
   return d;
 }
@@ -89,11 +57,12 @@ function notify(a,b){
   b.quests.forEach(x=>{
     const o=oldQ.get(x.id);
     if(!o&&x.dir==='in')toast(`${x.other?x.other.name:'Кто-то'} прислал(а) вам квест`);
+    if(o&&x.dir==='in'&&x.status==='done'&&o.status!=='done'&&x.code)banner('Визит подтверждён!',`${x.venue?x.venue.name:''} · +${x.reward*10+(R.bonus||20)} респекта`);
     if(o&&x.dir==='out'&&x.status==='done'&&o.status!=='done')toast(`${x.other?x.other.name:'Получатель'} выполнил(а) «${x.title}» — +5 респекта`);
   });
 }
 function render(){
-  drawMe();drawPeople();drawMissions();hud();
+  drawMe();drawVenues();drawPeople();drawMissions();hud();
   if(tab&&$('#panel').classList.contains('open')&&!(tab==='missions'&&draft))openTab(tab);
   const s=$('#sheet');
   if(s.classList.contains('open')&&s.dataset.kind==='quest'&&!R.quests.find(x=>x.id===s.dataset.id))closeSheet();
@@ -111,58 +80,13 @@ const avatar=p=>{
   const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/><circle cx="50" cy="40" r="17" fill="rgba(255,255,255,.88)"/><path d="M18 100c4-22 18-32 32-32s28 10 32 32z" fill="rgba(255,255,255,.88)"/><text x="50" y="47" font-family="Oswald,Impact,sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="${a}">${esc((p.name||'?')[0])}</text></svg>`;
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
 };
-const cssUrl=u=>`url('${String(u).replace(/'/g,'%27')}')`;
 const hearts=n=>'<span class="hearts-r">'+'♥'.repeat(n)+'<span style="opacity:.3">'+'♥'.repeat(3-n)+'</span></span>';
 function km(a,b){const r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 2*6371*Math.asin(Math.sqrt(x))}
 const distTxt=ll=>R.me&&R.me.ll?km(R.me.ll,ll).toFixed(2).replace('.',',')+' км':'';
 
-// ---------- стиль карты ----------
-const PAL={
- day:  {land:'#c5cde2',bld:'#a9b3d1',park:'#86c97f',water:'#3a9be0',road:'#ffffff',road2:'#f3f5fb',rail:'#8e98bd',lbl:'#56608a',halo:'#eef1f8',place:'#3b4470',mask:'#c5cde2',edge:'#f06aa6'},
- night:{land:'#1d2140',bld:'#2a2f58',park:'#1f4b42',water:'#0f4f86',road:'#4b5594',road2:'#3a4379',rail:'#3a4170',lbl:'#a8b0d8',halo:'#1d2140',place:'#d6dbf5',mask:'#11142b',edge:'#f06aa6'},
-};
-const W=(a,b,c,d)=>['interpolate',['exponential',1.5],['zoom'],10,a,13,b,16,c,18,d];
-const isLine=['==',['geometry-type'],'LineString'];
-const cls=(...v)=>['in',['get','class'],['literal',v]];
-const outer=[[0,0],[180,0],[180,85],[0,85],[0,0]];
-const hole=[[BOUNDS[0][0],BOUNDS[0][1]],[BOUNDS[0][0],BOUNDS[1][1]],[BOUNDS[1][0],BOUNDS[1][1]],[BOUNDS[1][0],BOUNDS[0][1]],[BOUNDS[0][0],BOUNDS[0][1]]];
-function catExpr(){const e=['match',['get','class']];CATS.forEach(c=>{e.push(c.cls,'c-'+c.k)});e.push('');return e}
-function poiFilter(){const v=CATS.filter(c=>U.cats.includes(c.k)).flatMap(c=>c.cls);return ['in',['get','class'],['literal',v.length?v:['-']]]}
-function style(p){
-  return {version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
-  sources:{om:{type:'vector',url:'https://tiles.openfreemap.org/planet'},
-    mask:{type:'geojson',data:{type:'Feature',geometry:{type:'Polygon',coordinates:[outer,hole]}}}},
-  layers:[
-   {id:'bg',type:'background',paint:{'background-color':p.land}},
-   {id:'green',type:'fill',source:'om','source-layer':'landcover',filter:cls('grass','wood'),paint:{'fill-color':p.park,'fill-opacity':.85}},
-   {id:'park',type:'fill',source:'om','source-layer':'park',paint:{'fill-color':p.park}},
-   {id:'landuse',type:'fill',source:'om','source-layer':'landuse',filter:cls('cemetery','stadium','pitch'),paint:{'fill-color':p.park,'fill-opacity':.8}},
-   {id:'water',type:'fill',source:'om','source-layer':'water',paint:{'fill-color':p.water}},
-   {id:'waterway',type:'line',source:'om','source-layer':'waterway',paint:{'line-color':p.water,'line-width':W(1,1.5,4,8)}},
-   {id:'building',type:'fill',source:'om','source-layer':'building',minzoom:13,paint:{'fill-color':p.bld,'fill-opacity':['interpolate',['linear'],['zoom'],13,0,14.5,1]}},
-   {id:'path',type:'line',source:'om','source-layer':'transportation',minzoom:15,filter:['all',isLine,cls('path')],paint:{'line-color':p.road2,'line-width':W(.5,.5,1.2,2.5),'line-dasharray':[2,1.5]}},
-   {id:'rail',type:'line',source:'om','source-layer':'transportation',filter:['all',isLine,cls('rail','transit')],paint:{'line-color':p.rail,'line-width':W(.8,1,1.6,2.5),'line-dasharray':[3,2]}},
-   {id:'road-minor',type:'line',source:'om','source-layer':'transportation',filter:['all',isLine,cls('minor','service','track')],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':p.road2,'line-width':W(.4,1.2,6,16)}},
-   {id:'road-mid',type:'line',source:'om','source-layer':'transportation',filter:['all',isLine,cls('tertiary','secondary')],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':p.road,'line-width':W(.8,2.2,9,22)}},
-   {id:'road-main',type:'line',source:'om','source-layer':'transportation',filter:['all',isLine,cls('primary','trunk','motorway')],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':p.road,'line-width':W(1.6,3.5,12,28)}},
-   {id:'road-label',type:'symbol',source:'om','source-layer':'transportation_name',minzoom:14,layout:{'symbol-placement':'line','text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':11},paint:{'text-color':p.lbl,'text-halo-color':p.halo,'text-halo-width':1.3}},
-   {id:'place',type:'symbol',source:'om','source-layer':'place',filter:cls('suburb','neighbourhood','quarter','village','hamlet'),layout:{'text-field':['get','name'],'text-font':['Noto Sans Bold'],'text-size':['interpolate',['linear'],['zoom'],11,10,15,14],'text-transform':'uppercase','text-letter-spacing':.06,'text-max-width':8},paint:{'text-color':p.place,'text-halo-color':p.halo,'text-halo-width':1.6}},
-   {id:'poi',type:'symbol',source:'om','source-layer':'poi',minzoom:13.5,filter:poiFilter(),
-    layout:{'icon-image':catExpr(),'icon-size':['interpolate',['linear'],['zoom'],13.5,.7,16,1],'icon-allow-overlap':false,'icon-padding':1,
-      'text-field':['step',['zoom'],'',16,['get','name']],'text-font':['Noto Sans Bold'],'text-size':11,'text-offset':[0,1.3],'text-anchor':'top','text-optional':true,'text-max-width':9},
-    paint:{'text-color':p.place,'text-halo-color':p.halo,'text-halo-width':1.5}},
-   {id:'mask',type:'fill',source:'mask',paint:{'fill-color':p.mask,'fill-opacity':.88}},
-   {id:'edge',type:'line',source:'mask',paint:{'line-color':p.edge,'line-width':2.5,'line-dasharray':[3,2]}},
-  ]};
-}
-function loadIcons(){
-  CATS.forEach(c=>{
-    if(map.hasImage('c-'+c.k))return;
-    const s=`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="${c.c}" stroke="#fff" stroke-width="5"/><g transform="translate(16 16) scale(1.33)"><path fill="#fff" fill-rule="evenodd" d="${IC[c.k]}"/></g></svg>`;
-    const img=new Image(64,64);img.onload=()=>{if(!map.hasImage('c-'+c.k))map.addImage('c-'+c.k,img,{pixelRatio:2})};
-    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
-  });
-}
+const style=p=>TMN.style(p,U.cats);
+const poiFilter=()=>TMN.poiFilter(U.cats);
+const loadIcons=()=>TMN.loadIcons(map);
 
 const map=new maplibregl.Map({container:'map',style:style(PAL[U.night?'night':'day']),center:CENTER,zoom:13.3,minZoom:10.8,maxZoom:18.5,maxBounds:BOUNDS,attributionControl:false,dragRotate:false,pitchWithRotate:false});
 map.touchZoomRotate.disableRotation();
@@ -216,6 +140,34 @@ function drawMe(){
   meM.on('dragend',()=>{const l=meM.getLngLat();R.me.ll=[l.lat,l.lng];drawMissions();api('PATCH','/api/me',{lat:l.lat,lng:l.lng}).then(()=>load(true)).catch(fail)});
 }
 const fly=(ll,z)=>map.flyTo({center:LL(ll),zoom:Math.max(map.getZoom(),z||15),duration:700});
+
+// ---------- заведения-партнёры ----------
+let venueM=[];
+const venueById=id=>(R.venues||[]).find(v=>v.id===id);
+const catOf=v=>CATS.find(c=>c.k===v.category)||CATS[0];
+const venueIcon=v=>({food:'coffee',culture:'film',fun:'film'}[v.category]||(MIS_ICONS.includes(v.category)?v.category:'heart'));
+const venueDraft=id=>{const v=venueById(id);return {venue:v.id,ll:v.ll,place:v.name,icon:venueIcon(v)}};
+function drawVenues(){
+  venueM.forEach(m=>m.remove());
+  venueM=(R.venues||[]).map(v=>{
+    const e=TMN.venueEl(v);e.title=v.name;
+    e.addEventListener('click',ev=>{ev.stopPropagation();showVenue(v.id)});
+    return mk(e,v.ll);
+  });
+}
+const farZoom=()=>document.body.classList.toggle('far',map.getZoom()<13);
+map.on('zoom',farZoom);farZoom();
+function showVenue(id){
+  const v=venueById(id);if(!v)return;
+  const c=catOf(v);
+  fly(v.ll,15.5);
+  api('POST',`/api/venues/${encodeURIComponent(v.id)}/view`).catch(()=>{});
+  sheet(`<div class="qc partner"><span class="nq gold">${svg('star')} Партнёр</span><button class="x close" data-a="close" aria-label="Закрыть">✕</button>
+  <div class="hd"><div class="let" style="width:56px;height:56px;background:${c.c};${v.logo?`background-image:${cssUrl(v.logo)}`:''}">${v.logo?'':svg(c.k).replace('<svg','<svg style="width:26px;height:26px;fill:#fff"')}</div><div><h3>${esc(v.name)}</h3><div class="ap"><b>${esc(c.n)}</b>${v.demo?'<span class="tag">демо</span>':''}</div></div></div>
+  <div class="bd">${v.descr?`<p>${esc(v.descr)}</p>`:''}<div class="offer"><b>${svg('gift')} Для пар из приложения</b>${esc(v.offer)}${v.codes?`<small>За подтверждённый визит — +${R.bonus||20} респекта</small>`:''}</div></div>
+  <div class="loc">${svg('pin')} ${esc(v.address||'Тюмень')}${distTxt(v.ll)?` · ${distTxt(v.ll)}`:''}</div>
+  <div class="ft row">${matches().length?`<button class="btn" data-a="venuemis" data-id="${esc(v.id)}">Позвать на свидание сюда</button>`:`<button class="btn" data-a="venuemis" data-id="${esc(v.id)}">Квест сюда</button>`}<button class="btn g" data-a="close">Закрыть</button></div></div>`,'venue',id);
+}
 
 // ---------- заведения ----------
 let poiSel=null;
@@ -279,7 +231,10 @@ function showMission(id){
   sheet(`<div class="qc">${isNew?'<span class="nq">Новый квест</span>':m.status==='done'?'<span class="nq" style="background:var(--teal)">Выполнено</span>':''}
   <button class="x close" data-a="close" aria-label="Закрыть">✕</button>
   <div class="hd"><div class="let" ${w.id?`style="background-image:${cssUrl(avatar(w))}"`:''}>${w.id?'':esc(w.name[0])}</div><h3>${esc(m.title)}</h3></div>
-  <div class="bd"><div class="ap"><b>+</b>${svg('heart')}${esc(w.name)} ${m.dir==='in'?'оценит это':'получит квест'} <span style="margin-left:auto">${hearts(m.reward)}</span></div>${m.descr?`<p>${esc(m.descr)}</p>`:''}</div>
+  <div class="bd"><div class="ap"><b>+</b>${svg('heart')}${esc(w.name)} ${m.dir==='in'?'оценит это':'получит квест'} <span style="margin-left:auto">${hearts(m.reward)}</span></div>${m.descr?`<p>${esc(m.descr)}</p>`:''}
+  ${m.venue?`<div class="offer"><b>${svg('star')} Партнёр · ${esc(m.venue.name)}</b>${esc(m.venue.offer)}
+    ${m.code&&m.status!=='done'?(m.dir==='in'?`<div class="code"><span>Код визита — покажите в заведении</span><strong>${esc(m.code)}</strong><small>+${R.bonus||20} респекта сверху за подтверждённый визит</small></div>`:`<div class="code"><span>Код визита у получателя</span><strong>${esc(m.code)}</strong></div>`):''}
+  </div>`:''}</div>
   <div class="loc">${svg('pin')} ${esc(m.place||'Точка на карте')}${dist?` · ${dist}`:''}</div>
   <div class="ft row">${m.dir==='in'&&m.status!=='done'?`<button class="btn s" data-a="done" data-id="${esc(m.id)}">Квест выполнен</button>`:''}
   ${m.dir==='out'&&!m.other?`<button class="btn t" data-a="share" data-id="${esc(m.id)}">Ссылка</button>`:''}
@@ -308,21 +263,23 @@ function readHash(){
 // ---------- форма квеста ----------
 let draft=null;
 function missionForm(o={}){
-  draft=draft||{to:matches()[0]?.id||'',reward:2,ll:null,place:'',icon:'heart'};
+  draft=draft||{to:matches()[0]?.id||'',reward:2,ll:null,place:'',icon:'heart',venue:null};
   Object.assign(draft,o);
   if(draft.ll)setPick(draft.ll);
   openTab('missions',true);
 }
 function formHtml(){
   const opts=matches().map(p=>`<option value="${esc(p.id)}" ${draft.to===p.id?'selected':''}>${esc(p.name)}</option>`).join('');
+  const ideas=(R.venues||[]).filter(v=>v.ideas);
   return `<div class="f"><label for="fTo">Кому</label><select id="fTo"><option value="">По ссылке (любому человеку)</option>${opts}</select></div>
   <div class="f"><label for="fTitle">Название</label><input id="fTitle" maxlength="60" value="${esc(draft.title||'')}" placeholder="Забери мою химчистку"></div>
   <div class="f"><label for="fDesc">Описание</label><textarea id="fDesc" maxlength="300" rows="1" placeholder="Пожааалуйста">${esc(draft.desc||'')}</textarea></div>
   <label>Значок</label><div class="pickrow">${MIS_ICONS.map(k=>`<button type="button" data-a="ico" data-k="${k}" class="${draft.icon===k?'on':''}" aria-label="${k}">${svg(k)}</button>`).join('')}</div>
   <label>Награда</label><div class="pickrow">${[1,2,3].map(n=>`<button type="button" data-a="rew" data-n="${n}" class="${draft.reward===n?'on':''}">${'♥'.repeat(n)}</button>`).join('')}</div>
+  ${ideas.length?`<label>Идеи для свидания от партнёров</label><div class="ideas">${ideas.map(v=>`<button type="button" class="idea ${draft.venue===v.id?'on':''}" data-a="idea" data-id="${esc(v.id)}"><i style="background:${catOf(v).c}">${svg(catOf(v).k)}</i><span><b>${esc(v.name)}</b>${esc(v.offer)}</span></button>`).join('')}</div>`:''}
   <div class="f"><label for="fPlace">Место</label><select id="fPlace"><option value="">— выбрать из списка —</option>${PLACES.map((p,i)=>`<option value="${i}" ${draft.place===p.n?'selected':''}>${esc(p.n)}</option>`).join('')}</select></div>
   <p class="row" style="margin-top:12px"><button class="btn g" data-a="pick" type="button">${svg('pin').replace('<svg','<svg style="width:16px;height:16px;fill:#fff"')} Указать на карте</button></p>
-  <p class="note">${draft.ll?`Точка: ${esc(draft.place||'на карте')} · ${draft.ll[0].toFixed(4)}, ${draft.ll[1].toFixed(4)}`:'Можно также нажать на любое кафе или магазин на карте → «Квест сюда»'}</p>
+  <p class="note">${draft.venue?`Партнёр: ${esc(draft.place)} — получатель увидит спецпредложение${venueById(draft.venue)?.codes?' и код визита':''}`:draft.ll?`Точка: ${esc(draft.place||'на карте')} ·${draft.ll[0].toFixed(4)}, ${draft.ll[1].toFixed(4)}`:'Можно также нажать на любое кафе или магазин на карте → «Квест сюда»'}</p>
   <div class="row"><button class="btn" data-a="savemis">Отправить квест</button><button class="btn g" data-a="cancelmis">Отмена</button></div>`;
 }
 function syncDraft(){if($('#fTitle')){draft.to=$('#fTo').value;draft.title=$('#fTitle').value;draft.desc=$('#fDesc').value}}
@@ -332,7 +289,7 @@ async function saveMission(){
   if(!(draft.title||'').trim())return toast('Дайте квесту название');
   if(!draft.ll)return toast('Поставьте точку на карте Тюмени');
   const d=draft;
-  const r=await api('POST','/api/quests',{to:d.to?+d.to:null,title:d.title,desc:d.desc||'',reward:d.reward,icon:d.icon,place:d.place,lat:d.ll[0],lng:d.ll[1]});
+  const r=await api('POST','/api/quests',{to:d.to?+d.to:null,title:d.title,desc:d.desc||'',reward:d.reward,icon:d.icon,place:d.place,lat:d.ll[0],lng:d.ll[1],venue:d.venue?+d.venue:null});
   draft=null;pickM&&pickM.remove();
   await load(true);openTab('missions');
   banner('Квест отправлен',d.to?`${person(d.to)?.name||''} получит задание`:'Скопируйте ссылку и отправьте');
@@ -340,7 +297,7 @@ async function saveMission(){
 }
 map.on('click',e=>{
   if(!document.body.classList.contains('picking'))return;
-  draft.ll=[e.lngLat.lat,e.lngLat.lng];draft.place='';setPick(draft.ll);
+  draft.ll=[e.lngLat.lat,e.lngLat.lng];draft.place='';draft.venue=null;setPick(draft.ll);
   document.body.classList.remove('picking');openTab('missions',true);
 });
 
@@ -371,7 +328,8 @@ function openTab(t,form){
     h=`<div class="card" style="cursor:default"><div class="ava" style="width:72px;height:72px;background-image:${cssUrl(avatar(me))}"></div><div><h3>${esc(me.name)}, ${+me.age}</h3><p>${esc(me.about||'Пока ничего о себе')}</p></div></div>
     <div class="row" style="margin:8px 0 14px"><span class="tag p">♥ ${+me.respect} респекта</span><span class="tag">${matches().length} пар</span><span class="tag">${R.quests.filter(m=>m.dir==='in'&&m.status==='done').length} квестов пройдено</span></div>
     <p class="note">Синяя точка на карте — это вы. Перетащите её в свой район, от неё считается расстояние до квестов.</p>
-    <div class="row"><button class="btn g" data-a="edit">Изменить профиль</button><button class="btn g" data-a="logout">Выйти</button></div>`;
+    <div class="row"><button class="btn g" data-a="edit">Изменить профиль</button><button class="btn g" data-a="logout">Выйти</button></div>
+    <p class="note" style="margin-top:18px">Есть кафе, бар или студия в Тюмени? <a href="business.html" style="color:var(--pinkL)">Станьте партнёром</a> — пары будут приходить к вам на свидания.</p>`;
   }
   const body=$('#pbody'),y=body.scrollTop;
   body.innerHTML=h;body.scrollTop=y;$('#panel').classList.add('open');
@@ -392,6 +350,9 @@ document.addEventListener('click',e=>{
   else if(a==='mis')showMission(id);
   else if(a==='newmis'){closeSheet();missionForm(id?{to:id}:{})}
   else if(a==='poimis'){closeSheet();draft=null;missionForm({ll:poiSel.ll,place:poiSel.name,icon:MIS_ICONS.includes(poiSel.icon)?poiSel.icon:'heart'})}
+  else if(a==='venue')showVenue(id);
+  else if(a==='venuemis'){closeSheet();draft=null;missionForm(venueDraft(id))}
+  else if(a==='idea'){syncDraft();Object.assign(draft,venueDraft(id));setPick(draft.ll);fly(draft.ll,16);openTab('missions',true)}
   else if(a==='rew'){syncDraft();draft.reward=+b.dataset.n;openTab('missions',true)}
   else if(a==='ico'){syncDraft();draft.icon=b.dataset.k;draft.ll&&setPick(draft.ll);openTab('missions',true)}
   else if(a==='pick'){syncDraft();document.body.classList.add('picking')}
@@ -404,7 +365,7 @@ document.addEventListener('click',e=>{
   else if(a==='logout'){if(b.dataset.sure){setToken(null);location.reload()}else{b.dataset.sure=1;b.textContent='Точно? Нажмите ещё раз'}}
 });
 document.addEventListener('change',e=>{
-  if(e.target.id==='fPlace'&&e.target.value!==''){syncDraft();const p=PLACES[+e.target.value];draft.ll=p.ll;draft.place=p.n;setPick(p.ll);fly(p.ll,16);openTab('missions',true)}
+  if(e.target.id==='fPlace'&&e.target.value!==''){syncDraft();const p=PLACES[+e.target.value];draft.ll=p.ll;draft.place=p.n;draft.venue=null;setPick(p.ll);fly(p.ll,16);openTab('missions',true)}
 });
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
   if(tab===b.dataset.tab&&$('#panel').classList.contains('open')){$('#panel').classList.remove('open');b.classList.remove('on');tab=null;return}
