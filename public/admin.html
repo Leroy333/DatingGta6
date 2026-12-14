@@ -59,7 +59,7 @@ async function load(){
   try{
     const d=await api('GET','/api/admin/venues');sessionStorage.setItem('tmn-admin',key);
     $('#f').hidden=true;$('#out').hidden=false;
-    $('#list').innerHTML=d.venues.map(v=>`<div class="v ${v.status}"><div class="info"><h3>${esc(v.name)}${v.demo?' · демо':''}</h3><p>${esc(v.offer)}</p><p>${esc(v.address||'Адрес не указан')} · контакт: ${esc(v.contact||'—')} · пар пришло: ${+v.visits}</p></div>
+    $('#list').innerHTML=d.venues.map(v=>`<div class="v ${v.status}"><div class="info"><h3>${esc(v.name)}${v.demo?' · демо':''}</h3><p>${esc(v.offer)}</p><p>${esc(v.address||'Адрес не указан')} · контакт: ${esc(v.contact||'—')} · пар пришло за всё время: ${+v.visits}</p><p>За 30 дней: показов ${+v.imp30} · открытий карточки ${+v.views30} · свиданий ${+v.quests30} · визитов по коду ${+v.visits30}</p></div>
       <div class="f"><label for="s${v.id}">Статус</label><select id="s${v.id}" data-s="${v.id}" class="${v.status}">${Object.entries(ST).map(([k,n])=>`<option value="${k}" ${v.status===k?'selected':''}>${n}</option>`).join('')}</select></div>
       <div class="f"><label for="p${v.id}">Тариф</label><select id="p${v.id}" data-p="${v.id}">${Object.entries(d.plans).map(([k,p])=>`<option value="${k}" ${v.plan===k?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
       <button class="btn" data-save="${v.id}">Сохранить</button></div>`).join('')||'<p class="note">Заявок нет.</p>';
