@@ -399,7 +399,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.class
 let photo=null;
 // Свои фоны для слайдов: положите файлы в public/img/ и перечислите здесь, например ['img/onb-1.jpg','img/onb-2.jpg'].
 // Пока список пуст, фон — нарисованный закат.
-const ONB_PHOTOS=[];
+const ONB_PHOTOS=['img/lucia.jpg','img/jason.jpg'];
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),s=256,k=Math.max(s/img.width,s/img.height);c.width=c.height=s;c.getContext('2d').drawImage(img,(s-img.width*k)/2,(s-img.height*k)/2,img.width*k,img.height*k);res(c.toDataURL('image/jpeg',.82))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
 const showPhoto=()=>{const a=$('#onbAva');if(photo){a.style.backgroundImage=cssUrl(photo);a.textContent=''}};
 $('#onbFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{photo=await shrink(f);showPhoto()}catch(_){toast('Не удалось открыть фото')}};
@@ -427,8 +427,12 @@ function goSlide(i){
   $('.onb-nav').classList.toggle('hide',['intro','gender','look','done'].includes(k));
   $('#onbNext').textContent=k==='photo'&&!photo?'Пропустить':'Дальше';
   $('.onb-art').style.transform=`translateX(${-n*1.2}%) scale(${1+n*.012})`;
-  const ph=$('.onb-photo');
-  if(ONB_PHOTOS.length){ph.style.backgroundImage=`url(${ONB_PHOTOS[i%ONB_PHOTOS.length]})`;ph.classList.add('on')}
+  if(ONB_PHOTOS.length){
+    const bg=$('.onb-bg');bg.classList.add('has-photos');
+    if(!bg.querySelector('.onb-photo[data-i]')){bg.querySelector('.onb-photo').remove();bg.insertAdjacentHTML('afterbegin',ONB_PHOTOS.map((u,j)=>`<div class="onb-photo" data-i="${j}" style="background-image:${cssUrl(u)}"></div>`).join(''))}
+    const cur=(i-firstSlide)%ONB_PHOTOS.length;
+    bg.querySelectorAll('.onb-photo').forEach(p=>p.classList.toggle('on',+p.dataset.i===cur));
+  }
   if(k==='done'){
     const g=$('#oGender').value;
     $('#onbSumName').textContent=`${$('#oName').value.trim()}, ${+$('#oAge').value}`;
