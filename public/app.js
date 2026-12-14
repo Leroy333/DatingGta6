@@ -395,21 +395,89 @@ $('#pclose').onclick=()=>{$('#panel').classList.remove('open');document.querySel
 $('#modeBtn').onclick=()=>{U.night=!U.night;saveU();setMode()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.classList.remove('picking');closeSheet()}});
 
-// ---------- регистрация / профиль ----------
+// ---------- регистрация / профиль: слайды ----------
 let photo=null;
+// Свои фоны для слайдов: положите файлы в public/img/ и перечислите здесь, например ['img/onb-1.jpg','img/onb-2.jpg'].
+// Пока список пуст, фон — нарисованный закат.
+const ONB_PHOTOS=[];
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),s=256,k=Math.max(s/img.width,s/img.height);c.width=c.height=s;c.getContext('2d').drawImage(img,(s-img.width*k)/2,(s-img.height*k)/2,img.width*k,img.height*k);res(c.toDataURL('image/jpeg',.82))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
 const showPhoto=()=>{const a=$('#onbAva');if(photo){a.style.backgroundImage=cssUrl(photo);a.textContent=''}};
 $('#onbFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{photo=await shrink(f);showPhoto()}catch(_){toast('Не удалось открыть фото')}};
+
+const slides=[...document.querySelectorAll('#onb .slide')];
+let si=0,firstSlide=0;
+const GENDER={f:'Девушка',m:'Парень'},LOOK={f:'ищет девушку',m:'ищет парня',all:'ищет всех'};
+function checkSlide(k){
+  if(k==='gender'&&!$('#oGender').value)return 'Выбери вариант';
+  if(k==='name'&&!$('#oName').value.trim())return 'Напиши имя';
+  if(k==='age'){const a=+$('#oAge').value;if(!a||a<18)return 'Только 18+';if(a>99)return 'Проверь возраст'}
+  if(k==='look'&&!$('#oLook').value)return 'Выбери вариант';
+}
+function goSlide(i){
+  i=Math.max(firstSlide,Math.min(slides.length-1,i));
+  slides.forEach((s,j)=>{s.classList.toggle('on',j===i);s.classList.toggle('out',j<i);s.inert=j!==i});
+  si=i;
+  const k=slides[i].dataset.s,total=slides.length-1-firstSlide,n=i-firstSlide;
+  $('#onbProg').innerHTML=slides.slice(firstSlide+1).map((_,j)=>`<i class="${j<n?'on':''}"></i>`).join('');
+  $('#onbStep').textContent=n?`${n}/${total}`:'';
+  const canClose=i===firstSlide&&!!R.me;
+  $('#onbBack').classList.toggle('on',i>firstSlide||canClose);
+  $('#onbBack').setAttribute('aria-label',canClose?'Закрыть':'Назад');
+  $('#onbBack').innerHTML=canClose?'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>':'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
+  $('.onb-nav').classList.toggle('hide',['intro','gender','look','done'].includes(k));
+  $('#onbNext').textContent=k==='photo'&&!photo?'Пропустить':'Дальше';
+  $('.onb-art').style.transform=`translateX(${-n*1.2}%) scale(${1+n*.012})`;
+  const ph=$('.onb-photo');
+  if(ONB_PHOTOS.length){ph.style.backgroundImage=`url(${ONB_PHOTOS[i%ONB_PHOTOS.length]})`;ph.classList.add('on')}
+  if(k==='done'){
+    const g=$('#oGender').value;
+    $('#onbSumName').textContent=`${$('#oName').value.trim()}, ${+$('#oAge').value}`;
+    $('#onbSumMeta').textContent=`${GENDER[g]} · ${LOOK[$('#oLook').value]} · Тюмень`;
+    $('#onbSumAbout').textContent=$('#oAbout').value.trim()||'Биография пока пустая — можно дописать позже в профиле.';
+    const av=$('#onbSumAva');av.style.backgroundImage=photo?cssUrl(photo):cssUrl(avatar({name:$('#oName').value||'?',gender:g}));
+    $('#onbForm button[type=submit]').textContent=R.me?'Сохранить':'Начать игру';
+  }
+  setTimeout(()=>{const f=slides[i].querySelector('input:not([type=hidden]):not([type=file]),textarea,[aria-checked=true],.opt,[data-next],button[type=submit]');f?.focus({preventScroll:true})},380);
+}
+function nextSlide(){
+  const err=checkSlide(slides[si].dataset.s);
+  if(err){toast(err);return}
+  goSlide(si+1);
+}
+function markOpts(){
+  document.querySelectorAll('#onb .opt').forEach(o=>o.setAttribute('aria-checked',$('#'+o.dataset.set).value===o.dataset.v));
+}
+$('#onb').addEventListener('click',e=>{
+  const o=e.target.closest('.opt');
+  if(o){$('#'+o.dataset.set).value=o.dataset.v;markOpts();setTimeout(nextSlide,260);return}
+  if(e.target.closest('[data-next]'))return nextSlide();
+  const st=e.target.closest('[data-age]');
+  if(st){const a=$('#oAge');a.value=Math.max(18,Math.min(99,(+a.value||23)+ +st.dataset.age));return}
+  const sg=e.target.closest('[data-add]');
+  if(sg){const t=$('#oAbout');const add=sg.dataset.add;if(!t.value.includes(add)){const v=(t.value.trim()?t.value.trim().replace(/[.!]?$/,'. '):'')+add;t.value=v.slice(0,160)}t.focus();return}
+});
+$('#onbNext').onclick=nextSlide;
+$('#onbBack').onclick=()=>{if(si===firstSlide&&R.me)$('#onb').classList.remove('on');else goSlide(si-1)};
+$('#onb').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey&&e.target.tagName!=='BUTTON'&&slides[si].dataset.s!=='done'){e.preventDefault();nextSlide()}
+  if(e.key==='Escape'&&R.me){$('#onb').classList.remove('on')}
+  const o=e.target.closest?.('.opt');
+  if(o&&['ArrowDown','ArrowRight','ArrowUp','ArrowLeft'].includes(e.key)){
+    e.preventDefault();const all=[...o.parentNode.querySelectorAll('.opt')],d=['ArrowDown','ArrowRight'].includes(e.key)?1:-1;
+    all[(all.indexOf(o)+d+all.length)%all.length].focus();
+  }
+});
 function showOnb(){
   const me=R.me;$('#onb').classList.add('on');
-  $('#onbForm button[type=submit]').textContent=me?'Сохранить':'Начать игру';
   if(me){$('#oName').value=me.name;$('#oAge').value=me.age;$('#oGender').value=me.gender;$('#oLook').value=me.look;$('#oAbout').value=me.about;photo=me.photo||null;showPhoto()}
+  firstSlide=me?1:0;markOpts();goSlide(firstSlide);
 }
 $('#onbForm').onsubmit=async e=>{
   e.preventDefault();
-  const btn=e.submitter||$('#onbForm button[type=submit]');
+  if(slides[si].dataset.s!=='done')return nextSlide();
+  for(const s of slides){const err=checkSlide(s.dataset.s);if(err){goSlide(slides.indexOf(s));return toast(err)}}
+  const btn=$('#onbForm button[type=submit]');
   const body={name:$('#oName').value.trim(),age:+$('#oAge').value,gender:$('#oGender').value,look:$('#oLook').value,about:$('#oAbout').value.trim(),photo};
-  if(body.age<18)return toast('Только 18+');
   btn.disabled=true;
   try{
     const isNew=!token;
