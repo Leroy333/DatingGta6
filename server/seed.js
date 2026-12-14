@@ -18,8 +18,8 @@ export const DEMO_PEOPLE = [
 ].map(([name, age, gender, about, tags, lat, lng, likesBack]) => ({ name, age, gender, about, tags, lat, lng, likesBack }));
 
 // Вымышленные заведения-примеры, чтобы было видно, как выглядит партнёр на карте.
-// демо-анкеты с премиум-аккаунтом — для примера подсветки на карте
-export const DEMO_PREMIUM = ['Вика', 'Егор', 'Аня'];
+// демо-анкеты с VIP-аккаунтом — для примера подсветки на карте
+export const DEMO_VIP = ['Вика', 'Егор', 'Аня'];
 
 export const DEMO_VENUES = [
   { name: 'Кофейня «Сироп»', category: 'food', plan: 'premium', lat: 57.1527, lng: 65.5392, address: 'Рядом с Цветным бульваром',

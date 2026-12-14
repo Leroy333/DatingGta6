@@ -117,7 +117,7 @@ function drawPeople(){
   peopleM.forEach(m=>m.remove());
   peopleM=R.people.map(p=>{
     const c=p.match?'match':p.liked?'liked':'';
-    const e=el(`<div class="pin ${c}${p.premium?' prem':''}" title="${esc(p.name)}${p.premium?' · премиум':''}">${p.premium?CROWN:''}</div>`);
+    const e=el(`<div class="pin ${c}${p.vip?' vip':''}" title="${esc(p.name)}${p.vip?' · VIP':''}">${p.vip?CROWN:''}</div>`);
     e.style.backgroundImage=cssUrl(avatar(p));
     e.addEventListener('click',ev=>{ev.stopPropagation();showPerson(p.id)});
     return mk(e,p.ll);
@@ -222,7 +222,7 @@ function showPerson(id){
   const p=person(id);if(!p)return;
   fly(p.ll,15);
   sheet(`<div class="qc">${p.match?'<span class="nq">Пара</span>':''}<button class="x close" data-a="close" aria-label="Закрыть">✕</button>
-  <div class="hd"><div class="let${p.premium?' prem':''}" style="width:56px;height:56px;background-image:${cssUrl(avatar(p))}">${p.premium?CROWN:''}</div><div><h3>${esc(p.name)}, ${+p.age}${p.premium?' <span class="ptag">премиум</span>':''}</h3>
+  <div class="hd"><div class="let${p.vip?' vip':''}" style="width:56px;height:56px;background-image:${cssUrl(avatar(p))}">${p.vip?CROWN:''}</div><div><h3>${esc(p.name)}, ${+p.age}${p.vip?' <span class="ptag">VIP</span>':''}</h3>
   <div class="ap">${svg('heart')}<b>${p.match?'Взаимная симпатия':p.liked?'Вы поставили лайк':'Рядом с вами'}</b></div></div></div>
   <div class="bd">${p.about?`<p>${esc(p.about)}</p>`:''}${p.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}${p.demo?'<span class="tag">демо</span>':''}</div>
   <div class="loc">${svg('pin')} ${distTxt(p.ll)||'Тюмень'}</div>
@@ -353,7 +353,7 @@ function openTab(t,form){
   const body=$('#pbody'),y=body.scrollTop;
   body.innerHTML=h;body.scrollTop=y;$('#panel').classList.add('open');
 }
-const card=(p,extra)=>`<div class="card${p.premium?' prem':''}" data-a="person" data-id="${esc(p.id)}"><div class="ava" style="background-image:${cssUrl(avatar(p))}">${p.premium?CROWN:''}</div><div><h3>${esc(p.name)}, ${+p.age}${p.premium?' <span class="ptag">премиум</span>':''}</h3><p>${esc((p.about||'').slice(0,62))}${(p.about||'').length>62?'…':''}</p>${extra}</div></div>`;
+const card=(p,extra)=>`<div class="card${p.vip?' vip':''}" data-a="person" data-id="${esc(p.id)}"><div class="ava" style="background-image:${cssUrl(avatar(p))}">${p.vip?CROWN:''}</div><div><h3>${esc(p.name)}, ${+p.age}${p.vip?' <span class="ptag">VIP</span>':''}</h3><p>${esc((p.about||'').slice(0,62))}${(p.about||'').length>62?'…':''}</p>${extra}</div></div>`;
 
 // ---------- события ----------
 document.addEventListener('click',e=>{
