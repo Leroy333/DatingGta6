@@ -167,6 +167,23 @@ body.picking #panel,body.picking #sheet{display:none}
 .duo{display:grid;grid-template-columns:.8fr 1.1fr 1.1fr;gap:18px}
 @media(max-width:640px){#panel{top:auto;bottom:80px;left:8px;right:8px;width:auto;height:56%}#sheet{top:auto;bottom:80px;right:8px;left:8px;width:auto}.hud .clock{font-size:20px}.logo h1{font-size:18px}.logo small{display:none}#nav button{padding:8px 10px;font-size:13px}.qc h3{font-size:21px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* премиум-аккаунты: золотое кольцо, бегущий блик, корона */
+.pin.prem{position:relative;border-color:#ffcf4a}
+.pin.prem::before{content:"";position:absolute;inset:-9px;border-radius:50%;z-index:-1;pointer-events:none;
+  background:conic-gradient(from 0deg,#ffcf4a,#fff3c4 12%,rgba(255,207,74,0) 30%,#ffcf4a 50%,#fff3c4 62%,rgba(255,207,74,0) 80%,#ffcf4a);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));
+  filter:drop-shadow(0 0 5px rgba(255,207,74,.9));animation:premSpin 3s linear infinite}
+.pin.prem::after{content:"";position:absolute;inset:-14px;border-radius:50%;z-index:-2;pointer-events:none;background:radial-gradient(circle,rgba(255,207,74,.45) 40%,rgba(255,207,74,0) 70%);animation:premPulse 2.4s ease-in-out infinite}
+.crown{position:absolute;top:-17px;left:50%;transform:translateX(-50%);width:22px;height:16px;display:grid;place-items:center;pointer-events:none}
+.crown svg{width:20px;height:20px;fill:#ffcf4a;stroke:#262b45;stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.card.prem{border-left-color:#ffcf4a;background:linear-gradient(90deg,rgba(255,207,74,.12),rgba(255,207,74,0) 60%),var(--card2)}
+.card.prem .ava,.let.prem{position:relative;box-shadow:0 0 0 2px #ffcf4a,0 0 12px rgba(255,207,74,.55);overflow:visible}
+.card.prem .crown,.let.prem .crown{top:auto;left:auto;bottom:-6px;right:-6px;transform:none;width:20px;height:20px;border-radius:50%;background:#262b45;box-shadow:0 0 0 1.5px #ffcf4a}
+.card.prem .crown svg,.let.prem .crown svg{width:13px;height:13px;stroke:none;filter:none}
+.ptag{display:inline-block;vertical-align:middle;margin-left:4px;padding:1px 6px;background:#ffcf4a;color:#262b45;font:700 10px/1.5 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+@keyframes premSpin{to{transform:rotate(1turn)}}
+@keyframes premPulse{0%,100%{opacity:.5;transform:scale(.92)}50%{opacity:1;transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.pin.prem::before,.pin.prem::after{animation:none}}
 /* полосы прокрутки в стиле приложения */
 *::-webkit-scrollbar{width:10px;height:10px}
 *::-webkit-scrollbar-track{background:rgba(17,20,43,.55);border:3px solid transparent;background-clip:padding-box;margin:6px 0}

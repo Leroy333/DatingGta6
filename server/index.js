@@ -3,7 +3,7 @@ import pg from 'pg';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DEMO_PEOPLE, DEMO_TASKS, DEMO_VENUES } from './seed.js';
+import { DEMO_PEOPLE, DEMO_TASKS, DEMO_VENUES, DEMO_PREMIUM } from './seed.js';
 import { PLANS, VENUE_CATS } from './plans.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -106,6 +106,7 @@ async function migrate() {
       created_at timestamptz not null default now()
     );
     create index if not exists venue_events_v on venue_events(venue_id, created_at);
+    alter table users add column if not exists premium boolean not null default false;
     alter table venue_events add column if not exists ref text;
     create index if not exists venue_events_k on venue_events(venue_id, kind, created_at);
     alter table quests add column if not exists venue_id int references venues(id) on delete set null;
@@ -128,6 +129,8 @@ async function migrate() {
     }
     console.log(`seeded ${DEMO_PEOPLE.length} demo profiles`);
   }
+  // пример премиум-анкет, пока премиум ни у кого не включён
+  await q(`update users set premium=true where is_demo and name = any($1) and not exists(select 1 from users where premium)`, [DEMO_PREMIUM]);
 }
 
 // ---------- проверка ввода ----------
@@ -174,7 +177,7 @@ async function auth(req, res, next) {
     next();
   } catch (e) { next(e); }
 }
-const publicMe = u => ({ id: String(u.id), name: u.name, age: u.age, gender: u.gender, look: u.look, about: u.about, photo: u.photo, lat: u.lat, lng: u.lng, respect: u.respect });
+const publicMe = u => ({ id: String(u.id), name: u.name, age: u.age, gender: u.gender, look: u.look, about: u.about, photo: u.photo, lat: u.lat, lng: u.lng, respect: u.respect, premium: u.premium });
 
 app.get('/api/health', wrap(async (req, res) => { await q('select 1'); res.json({ ok: true }); }));
 
@@ -388,7 +391,7 @@ app.patch('/api/me', wrap(async (req, res) => {
 app.get('/api/state', wrap(async (req, res) => {
   const me = req.user;
   const people = await q(`
-    select u.id::text id, u.name, u.age, u.gender, u.about, u.photo, u.tags, u.lat, u.lng, u.is_demo demo,
+    select u.id::text id, u.name, u.age, u.gender, u.about, u.photo, u.tags, u.lat, u.lng, u.is_demo demo, u.premium,
       exists(select 1 from likes where from_id=$1 and to_id=u.id) liked,
       exists(select 1 from likes where from_id=$1 and to_id=u.id) and exists(select 1 from likes where from_id=u.id and to_id=$1) match
     from users u
