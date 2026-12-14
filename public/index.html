@@ -11,7 +11,7 @@
 <style>
 :root{--card:#272c47;--card2:#323857;--pink:#f06aa6;--pinkL:#f6a6c9;--teal:#2fd3bd;--sun:#ffb347;--ink:#fff;--mute:#a7aecb;--line:#3c4266}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#c5cde2;color:var(--ink);font:15px/1.45 "GTA Russian",Inter,system-ui,sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;background:#c5cde2;color:var(--ink);font:15px/1.45 "GTA Russian Text",Inter,system-ui,sans-serif;overflow:hidden}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 h1,h2,h3,.caps{font-family:"GTA Russian",Oswald,Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em;margin:0}
@@ -46,7 +46,7 @@ body.night .qm .drop{border:2px solid #fff}
 .logo{background:var(--card);padding:8px 14px;border-top:3px solid var(--pink);box-shadow:0 6px 18px rgba(20,25,50,.35)}
 .logo h1{font-size:22px;line-height:1}
 .logo h1 b{color:var(--pinkL)}
-.logo small{display:block;font:600 11px "GTA Russian",Inter;color:var(--mute);margin-top:2px}
+.logo small{display:block;font:600 11px "GTA Russian Text",Inter;color:var(--mute);margin-top:2px}
 .hud{margin-left:auto;text-align:right;font-family:"GTA Russian",Oswald,sans-serif;color:#fff;text-shadow:0 2px 0 #262b45,0 0 6px rgba(38,43,69,.8)}
 .hud .clock{font-size:26px;line-height:1}
 .hud .resp{font-size:19px}.hud .resp i{font-style:normal;color:var(--pink)}
@@ -61,7 +61,7 @@ body.night .qm .drop{border:2px solid #fff}
 #nav{position:absolute;z-index:20;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:4px;background:var(--card);padding:5px;border-top:3px solid var(--pink);box-shadow:0 8px 22px rgba(20,25,50,.4)}
 #nav button{background:none;border:0;padding:10px 14px;font:700 14px "GTA Russian",Oswald,sans-serif;text-transform:uppercase;color:var(--mute);min-height:44px;position:relative}
 #nav button.on{background:var(--pinkL);color:#262b45}
-#nav .badge{position:absolute;top:3px;right:3px;background:var(--pink);color:#fff;border-radius:9px;font:800 10px "GTA Russian",Inter;padding:1px 5px}
+#nav .badge{position:absolute;top:3px;right:3px;background:var(--pink);color:#fff;border-radius:9px;font:800 10px "GTA Russian Text",Inter;padding:1px 5px}
 
 /* ===== panel ===== */
 #panel{position:absolute;z-index:18;top:126px;left:12px;bottom:84px;width:min(380px,calc(100% - 24px));background:var(--card);box-shadow:0 10px 30px rgba(20,25,50,.45);display:none;flex-direction:column;overflow:hidden;border-top:3px solid var(--pink)}
@@ -83,7 +83,7 @@ body.night .qm .drop{border:2px solid #fff}
 .btn.g{background:var(--line)}.btn.t{background:var(--teal);color:#053a33}.btn.s{background:var(--pinkL);color:#262b45}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
-label{display:block;font:600 12px "GTA Russian",Inter;color:var(--mute);margin:18px 0 2px;transition:color .2s}
+label{display:block;font:600 12px "GTA Russian Text",Inter;color:var(--mute);margin:18px 0 2px;transition:color .2s}
 .f:focus-within>label{color:var(--pinkL)}
 input,textarea,select{width:100%;background:transparent;border:0;border-bottom:1.5px solid rgba(255,255,255,.16);border-radius:0;padding:8px 0 10px;font-size:17px;color:#fff;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none}
 input::placeholder,textarea::placeholder{color:rgba(255,255,255,.28)}
@@ -177,7 +177,7 @@ body.picking #panel,body.picking #sheet{display:none}
 .slide.out{transform:translateX(-40px)}
 .slide .kicker{font:700 14px "GTA Russian",Oswald;letter-spacing:.24em;text-transform:uppercase;color:#ffb05e;margin:0 0 6px}
 .slide h2{font-size:clamp(40px,7vw,60px);line-height:.98;font-style:italic;transform:skewX(-4deg);margin-bottom:26px;text-shadow:0 4px 0 #c2185b}
-.onb-logo{display:flex;flex-direction:column;font-size:clamp(64px,13vw,112px);line-height:.86;font-style:italic;transform:skewX(-6deg);margin:4px 0 22px}
+.onb-logo{display:flex;flex-direction:column;font-size:clamp(54px,11vw,96px);line-height:.86;font-style:italic;transform:skewX(-6deg);margin:4px 0 22px}
 .onb-logo span{background:linear-gradient(180deg,#fff 0%,#ffe0ef 40%,#ff7ab8 70%,#ff8a4c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #2a0f4f)}
 .onb-logo span+span{padding-left:.5em}
 .slide .lead{color:#f2e6ff;font-size:17px;max-width:420px;margin:0 0 26px}
@@ -220,7 +220,7 @@ body.picking #panel,body.picking #sheet{display:none}
 .photo.big .ava{width:120px;height:120px;background-size:cover;background-position:center}
 .photo.big .ava svg{width:34px;height:34px}
 .sugg{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.sugg button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:7px 12px;min-height:36px;font:600 13px "GTA Russian",Inter;cursor:pointer}
+.sugg button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:7px 12px;min-height:36px;font:600 13px "GTA Russian Text",Inter;cursor:pointer}
 .sugg button:hover{border-color:#ff7ab8}
 .idcard{display:flex;gap:18px;align-items:center;background:rgba(20,8,40,.6);border-left:4px solid #ff3d8b;padding:18px;margin:8px 0 18px;backdrop-filter:blur(4px)}
 .idcard .ava{width:96px;height:96px;flex:none;background:#3a1d5e center/cover;border:3px solid #fff;box-shadow:0 0 0 3px #ff3d8b}
@@ -257,7 +257,7 @@ body.picking #panel,body.picking #sheet{display:none}
 .card.vip .ava,.let.vip{position:relative;box-shadow:0 0 0 2px #ffcf4a,0 0 12px rgba(255,207,74,.55);overflow:visible}
 .card.vip .crown,.let.vip .crown{top:auto;left:auto;bottom:-6px;right:-6px;transform:none;width:20px;height:20px;border-radius:50%;background:#262b45;box-shadow:0 0 0 1.5px #ffcf4a}
 .card.vip .crown svg,.let.vip .crown svg{width:13px;height:13px;stroke:none;filter:none}
-.ptag{display:inline-block;vertical-align:middle;margin-left:4px;padding:1px 6px;background:#ffcf4a;color:#262b45;font:700 10px/1.5 "GTA Russian",Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.ptag{display:inline-block;vertical-align:middle;margin-left:4px;padding:1px 6px;background:#ffcf4a;color:#262b45;font:700 10px/1.5 "GTA Russian Text",Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase}
 @keyframes vipSpin{to{transform:rotate(1turn)}}
 @keyframes vipPulse{0%,100%{opacity:.5;transform:scale(.92)}50%{opacity:1;transform:scale(1.05)}}
 @media (prefers-reduced-motion:reduce){.pin.vip::before,.pin.vip::after{animation:none}}
