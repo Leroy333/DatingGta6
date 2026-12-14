@@ -29,11 +29,11 @@ async function api(method,url,body){
   try{r=await fetch(url,{method,cache:'no-store',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined})}
   catch(e){throw new Error('Нет связи с сервером')}
   const d=await r.json().catch(()=>({}));
-  if(r.status===401){setToken(null);showOnb();throw new Error(d.error||'Нужна регистрация')}
+  if(r.status===401){setToken(null);showOnb();const e=new Error(d.error||'Нужна регистрация');e.auth=true;throw e}
   if(!r.ok)throw new Error(d.error||'Ошибка сервера');
   return d;
 }
-const fail=e=>toast(e.message||'Ошибка');
+const fail=e=>{if(!e.auth)toast(e.message||'Ошибка')};
 function norm(d){
   d.people.forEach(p=>{p.ll=[p.lat,p.lng];p.tags=p.tags||[]});
   d.quests.forEach(m=>{m.ll=[m.lat,m.lng]});
