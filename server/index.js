@@ -106,6 +106,8 @@ async function migrate() {
       created_at timestamptz not null default now()
     );
     create index if not exists venue_events_v on venue_events(venue_id, created_at);
+    alter table venue_events add column if not exists ref text;
+    create index if not exists venue_events_k on venue_events(venue_id, kind, created_at);
     alter table quests add column if not exists venue_id int references venues(id) on delete set null;
     alter table quests add column if not exists code text;
     create unique index if not exists quests_code on quests(venue_id, code) where code is not null;
@@ -205,7 +207,16 @@ async function bizAuth(req, res, next) {
     req.venue = v; next();
   } catch (e) { next(e); }
 }
-const logEvent = (venueId, kind, userId) => q('insert into venue_events(venue_id,kind,user_id) values($1,$2,$3)', [venueId, kind, userId]).catch(e => console.error('event', e));
+const logEvent = (venueId, kind, userId, ref = null) => q('insert into venue_events(venue_id,kind,user_id,ref) values($1,$2,$3,$4)', [venueId, kind, userId, ref]).catch(e => console.error('event', e));
+// события, которые шлёт приложение; once — считать не чаще раза в день на пользователя
+const CLIENT_EVENTS = { view: false, cta: false, route: false, idea_click: false, idea_view: true, impression: true };
+async function trackEvent(venueId, kind, userId) {
+  const once = CLIENT_EVENTS[kind];
+  await q(`insert into venue_events(venue_id,kind,user_id)
+    select $1,$2,$3 where exists(select 1 from venues where id=$1 and status='active')
+      and (not $4 or not exists(select 1 from venue_events where venue_id=$1 and kind=$2 and user_id=$3 and created_at::date=current_date))`,
+    [venueId, kind, userId, once]);
+}
 
 app.get('/api/plans', (req, res) => res.json({ plans: PLANS, bonus: VISIT_BONUS }));
 
@@ -219,22 +230,71 @@ app.post('/api/biz/register', wrap(async (req, res) => {
 }));
 
 app.get('/api/biz/me', bizAuth, wrap(async (req, res) => {
+  res.json({ venue: publicVenue(req.venue), plan: PLANS[req.venue.plan], bonus: VISIT_BONUS });
+}));
+
+const STAT_KINDS = ['impression', 'view', 'cta', 'route', 'idea_view', 'idea_click', 'quest', 'quest_seen', 'redeem', 'done_self'];
+app.get('/api/biz/stats', bizAuth, wrap(async (req, res) => {
   const v = req.venue;
-  const totals = await q(`select kind, count(*)::int n, (count(*) filter (where created_at > now() - interval '7 days'))::int week
-    from venue_events where venue_id=$1 group by kind`, [v.id]);
-  const days = await q(`select to_char(d,'YYYY-MM-DD') d,
-      count(e.id) filter (where e.kind='view')::int view,
-      count(e.id) filter (where e.kind='quest')::int quest,
-      count(e.id) filter (where e.kind='redeem')::int redeem
-    from generate_series(current_date - 13, current_date, interval '1 day') d
-    left join venue_events e on e.venue_id=$1 and e.created_at::date = d::date
-    group by d order by d`, [v.id]);
-  const recent = await q(`select qs.title, qs.status, to_char(qs.created_at,'DD.MM HH24:MI') at, f.name from_name, t.name to_name
-    from quests qs join users f on f.id=qs.from_id left join users t on t.id=qs.to_id
-    where qs.venue_id=$1 order by qs.created_at desc limit 10`, [v.id]);
-  const stat = Object.fromEntries(['view', 'quest', 'redeem'].map(k => [k, { total: 0, week: 0 }]));
-  totals.rows.forEach(r => { stat[r.kind] = { total: r.n, week: r.week }; });
-  res.json({ venue: publicVenue(v), plan: PLANS[v.plan], stats: stat, days: days.rows, recent: recent.rows });
+  const days = [7, 30, 90].includes(+req.query.days) ? +req.query.days : 30;
+  // b.cs — начало периода, b.ps — начало предыдущего такого же периода
+  const B = `with b as (select (current_date - ($2::int - 1))::timestamptz cs, (current_date - (2 * $2::int - 1))::timestamptz ps)`;
+  const P = [v.id, days];
+  const [totals, series, hours, weekdays, audience, dist, visitors, timing, quests, recent, allTime] = await Promise.all([
+    q(`${B} select e.kind,
+        count(*) filter (where e.created_at >= b.cs)::int cur,
+        count(*) filter (where e.created_at < b.cs)::int prev,
+        count(distinct e.user_id) filter (where e.created_at >= b.cs)::int cur_u,
+        count(distinct e.user_id) filter (where e.created_at < b.cs)::int prev_u
+      from venue_events e, b where e.venue_id=$1 and e.created_at >= b.ps group by e.kind`, P),
+    q(`select to_char(d,'YYYY-MM-DD') d,
+        ${['impression', 'view', 'cta', 'route', 'quest', 'redeem'].map(k => `count(e.id) filter (where e.kind='${k}')::int ${k}`).join(',\n        ')}
+      from generate_series(current_date - ($2::int - 1), current_date, interval '1 day') d
+      left join venue_events e on e.venue_id=$1 and e.created_at::date = d::date
+      group by d order by d`, P),
+    q(`${B} select extract(hour from e.created_at)::int h,
+        count(*) filter (where kind='view')::int view, count(*) filter (where kind='redeem')::int redeem
+      from venue_events e, b where e.venue_id=$1 and e.created_at >= b.cs and kind in ('view','redeem') group by 1`, P),
+    q(`${B} select extract(isodow from e.created_at)::int d,
+        count(*) filter (where kind='view')::int view, count(*) filter (where kind='redeem')::int redeem
+      from venue_events e, b where e.venue_id=$1 and e.created_at >= b.cs and kind in ('view','redeem') group by 1`, P),
+    q(`${B} select e.kind, u.gender,
+        case when u.age < 25 then '18–24' when u.age < 35 then '25–34' when u.age < 45 then '35–44' else '45+' end ag,
+        count(distinct u.id)::int n
+      from venue_events e join users u on u.id=e.user_id, b
+      where e.venue_id=$1 and e.created_at >= b.cs and e.kind in ('view','redeem') group by 1,2,3`, P),
+    q(`${B} select avg(km)::float avg_km, (count(*) filter (where km <= 2))::int near, count(*)::int n from (
+        select distinct on (u.id) 2 * 6371 * asin(sqrt(power(sin(radians(u.lat - $3) / 2), 2)
+          + cos(radians($3)) * cos(radians(u.lat)) * power(sin(radians(u.lng - $4) / 2), 2))) km
+        from venue_events e join users u on u.id=e.user_id, b
+        where e.venue_id=$1 and e.kind='view' and e.created_at >= b.cs and u.lat is not null) x`, [v.id, days, v.lat, v.lng]),
+    q(`select count(*)::int people, (count(*) filter (where n > 1))::int repeat from (
+        select user_id, count(*) n from venue_events where venue_id=$1 and kind='redeem' group by user_id) x`, [v.id]),
+    q(`${B} select avg(extract(epoch from e.created_at - qs.created_at) / 3600)::float avg_h
+      from venue_events e join quests qs on qs.id=e.ref, b
+      where e.venue_id=$1 and e.kind='redeem' and e.created_at >= b.cs`, P),
+    q(`${B} select count(*)::int n, coalesce(avg(reward),0)::float avg_reward,
+        (count(*) filter (where status='done'))::int done, (count(*) filter (where status='active'))::int opened,
+        (count(*) filter (where status='new'))::int unopened
+      from quests qs, b where qs.venue_id=$1 and qs.created_at >= b.cs`, P),
+    q(`select qs.title, qs.status, qs.reward, to_char(qs.created_at,'DD.MM HH24:MI') at,
+        exists(select 1 from venue_events e where e.ref=qs.id and e.kind='redeem') by_code
+      from quests qs where qs.venue_id=$1 order by qs.created_at desc limit 15`, [v.id]),
+    q(`select (count(*) filter (where kind='redeem'))::int visits, (count(*) filter (where kind='quest'))::int quests,
+        min(created_at)::date since from venue_events where venue_id=$1`, [v.id]),
+  ]);
+  const t = Object.fromEntries(STAT_KINDS.map(k => [k, { cur: 0, prev: 0, cur_u: 0, prev_u: 0 }]));
+  totals.rows.forEach(r => { t[r.kind] = r; });
+  const fill = (rows, key, size, start) => Array.from({ length: size }, (_, i) => rows.find(r => r[key] === i + start) || { [key]: i + start, view: 0, redeem: 0 });
+  const aud = { view: { f: 0, m: 0, ages: {} }, redeem: { f: 0, m: 0, ages: {} } };
+  audience.rows.forEach(r => { const a = aud[r.kind]; a[r.gender] = (a[r.gender] || 0) + r.n; a.ages[r.ag] = (a.ages[r.ag] || 0) + r.n; });
+  res.json({
+    days, venue: publicVenue(v), plan: PLANS[v.plan], bonus: VISIT_BONUS,
+    totals: t, series: series.rows,
+    hours: fill(hours.rows, 'h', 24, 0), weekdays: fill(weekdays.rows, 'd', 7, 1),
+    audience: aud, distance: dist.rows[0], visitors: visitors.rows[0],
+    avgHoursToVisit: timing.rows[0].avg_h, quests: quests.rows[0], recent: recent.rows, allTime: allTime.rows[0],
+  });
 }));
 
 app.patch('/api/biz/me', bizAuth, wrap(async (req, res) => {
@@ -254,7 +314,7 @@ app.post('/api/biz/redeem', bizAuth, wrap(async (req, res) => {
   const code = String(req.body?.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (code.length !== 6) throw new Bad('Код — 6 символов');
   const r = await q(`update quests set status='done' where venue_id=$1 and code=$2 and to_id is not null and status<>'done'
-    returning title, reward, from_id, to_id`, [v.id, code]);
+    returning id, title, reward, from_id, to_id`, [v.id, code]);
   if (!r.rowCount) {
     const { rows: [x] } = await q('select status from quests where venue_id=$1 and code=$2', [v.id, code]);
     throw new Bad(x ? (x.status === 'done' ? 'Этот код уже использован' : 'Квест ещё никто не принял') : 'Код не найден', 404);
@@ -262,7 +322,7 @@ app.post('/api/biz/redeem', bizAuth, wrap(async (req, res) => {
   const t = r.rows[0];
   await q('update users set respect=respect+$2 where id=$1', [t.to_id, t.reward * 10 + VISIT_BONUS]);
   await q('update users set respect=respect+5 where id=$1', [t.from_id]);
-  await logEvent(v.id, 'redeem', t.to_id);
+  await logEvent(v.id, 'redeem', t.to_id, t.id);
   const { rows: names } = await q('select id,name from users where id = any($1)', [[t.from_id, t.to_id]]);
   const nm = id => names.find(n => n.id === id)?.name || '';
   res.json({ ok: true, title: t.title, couple: `${nm(t.from_id)} и ${nm(t.to_id)}` });
@@ -276,9 +336,14 @@ function adminAuth(req, res, next) {
   next();
 }
 app.get('/api/admin/venues', adminAuth, wrap(async (req, res) => {
-  const { rows } = await q(`select v.*, (select count(*)::int from venue_events e where e.venue_id=v.id and kind='redeem') visits
+  const { rows } = await q(`select v.*,
+      (select count(*)::int from venue_events e where e.venue_id=v.id and kind='redeem') visits,
+      (select count(*)::int from venue_events e where e.venue_id=v.id and kind='impression' and created_at > now() - interval '30 days') imp30,
+      (select count(*)::int from venue_events e where e.venue_id=v.id and kind='view' and created_at > now() - interval '30 days') views30,
+      (select count(*)::int from venue_events e where e.venue_id=v.id and kind='quest' and created_at > now() - interval '30 days') quests30,
+      (select count(*)::int from venue_events e where e.venue_id=v.id and kind='redeem' and created_at > now() - interval '30 days') visits30
     from venues v order by case status when 'pending' then 0 when 'active' then 1 else 2 end, created_at desc`);
-  res.json({ venues: rows.map(v => ({ ...publicVenue(v), demo: !v.owner_token, visits: v.visits, created: v.created_at })), plans: PLANS });
+  res.json({ venues: rows.map(v => ({ ...publicVenue(v), demo: !v.owner_token, visits: v.visits, imp30: v.imp30, views30: v.views30, quests30: v.quests30, visits30: v.visits30, created: v.created_at })), plans: PLANS });
 }));
 app.post('/api/admin/venues/:id', adminAuth, wrap(async (req, res) => {
   const status = oneOf(req.body?.status, ['pending', 'active', 'paused'], null);
@@ -291,12 +356,19 @@ app.post('/api/admin/venues/:id', adminAuth, wrap(async (req, res) => {
 
 app.use('/api', auth);
 
-app.post('/api/venues/:id/view', wrap(async (req, res) => {
-  const id = num(req.params.id, 1, 2 ** 31 - 1, 'id');
-  // одна засчитанная просмотр-карточка на пользователя в день
-  await q(`insert into venue_events(venue_id,kind,user_id)
-    select $1,'view',$2 where exists(select 1 from venues where id=$1 and status='active')
-      and not exists(select 1 from venue_events where venue_id=$1 and kind='view' and user_id=$2 and created_at::date=current_date)`, [id, req.user.id]);
+app.post('/api/venues/:id/event', wrap(async (req, res) => {
+  const kind = req.body?.kind;
+  if (!(kind in CLIENT_EVENTS) || kind === 'impression') throw new Bad('Неизвестное событие');
+  await trackEvent(num(req.params.id, 1, 2 ** 31 - 1, 'id'), kind, req.user.id);
+  res.json({ ok: true });
+}));
+app.post('/api/venues/:id/view', wrap(async (req, res) => {   // совместимость со старым клиентом
+  await trackEvent(num(req.params.id, 1, 2 ** 31 - 1, 'id'), 'view', req.user.id);
+  res.json({ ok: true });
+}));
+app.post('/api/venues/impressions', wrap(async (req, res) => {
+  const ids = Array.isArray(req.body?.ids) ? req.body.ids.slice(0, 50).map(Number).filter(n => Number.isInteger(n) && n > 0) : [];
+  for (const id of new Set(ids)) await trackEvent(id, 'impression', req.user.id);
   res.json({ ok: true });
 }));
 
@@ -406,7 +478,7 @@ app.post('/api/quests', wrap(async (req, res) => {
   await q(`insert into quests(id,from_id,to_id,title,descr,reward,icon,place,lat,lng,venue_id,code) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
     [id, me.id, to, str(b.title, 60, true, 'Название'), str(b.desc, 300), Math.round(num(b.reward, 1, 3, 'награда')), oneOf(b.icon, ICONS, 'heart'),
      venue ? venue.name : str(b.place, 60), lat, lng, venue?.id ?? null, code]);
-  if (venue) logEvent(venue.id, 'quest', me.id);
+  if (venue) logEvent(venue.id, 'quest', me.id, id);
   if (to) {
     const { rows: [t] } = await q('select is_demo from users where id=$1', [to]);
     if (t?.is_demo) {
@@ -423,14 +495,16 @@ app.post('/api/quests', wrap(async (req, res) => {
 }));
 
 app.post('/api/quests/:id/seen', wrap(async (req, res) => {
-  await q(`update quests set status='active' where id=$1 and to_id=$2 and status='new'`, [req.params.id, req.user.id]);
+  const r = await q(`update quests set status='active' where id=$1 and to_id=$2 and status='new' returning venue_id`, [req.params.id, req.user.id]);
+  if (r.rows[0]?.venue_id) logEvent(r.rows[0].venue_id, 'quest_seen', req.user.id, req.params.id);
   res.json({ ok: true });
 }));
 
 app.post('/api/quests/:id/done', wrap(async (req, res) => {
-  const r = await q(`update quests set status='done' where id=$1 and to_id=$2 and status<>'done' returning reward, from_id`, [req.params.id, req.user.id]);
+  const r = await q(`update quests set status='done' where id=$1 and to_id=$2 and status<>'done' returning reward, from_id, venue_id`, [req.params.id, req.user.id]);
   if (!r.rowCount) throw new Bad('Квест не найден', 404);
-  const { reward, from_id } = r.rows[0];
+  const { reward, from_id, venue_id } = r.rows[0];
+  if (venue_id) logEvent(venue_id, 'done_self', req.user.id, req.params.id);
   await q('update users set respect=respect+$2 where id=$1', [req.user.id, reward * 10]);
   await q('update users set respect=respect+5 where id=$1', [from_id]);
   res.json({ ok: true, respect: reward * 10 });

@@ -45,10 +45,12 @@ docker compose up -d --build
 | POST | `/api/quests/:id/done` | выполнить квест (получатель) |
 | POST | `/api/quests/:id/claim` | принять квест по ссылке |
 | DELETE | `/api/quests/:id` | удалить квест |
-| POST | `/api/venues/:id/view` | засчитать просмотр карточки партнёра |
+| POST | `/api/venues/:id/event` | действие с карточкой партнёра: `view`, `cta`, `route`, `idea_view`, `idea_click` |
+| POST | `/api/venues/impressions` | метки партнёров на экране (`{ids}`), раз в день на человека |
 | GET | `/api/plans` | тарифы для партнёров |
 | POST | `/api/biz/register` | заявка заведения, возвращает ключ кабинета |
-| GET/PATCH | `/api/biz/me` | кабинет: карточка и статистика (`X-Biz-Token`) |
+| GET/PATCH | `/api/biz/me` | кабинет: карточка и тариф (`X-Biz-Token`) |
+| GET | `/api/biz/stats?days=7\|30\|90` | статистика: воронка, по дням, часы, дни недели, аудитория, сравнение с прошлым периодом |
 | POST | `/api/biz/redeem` | подтвердить визит по коду |
 | GET | `/api/admin/venues` | список заявок (`X-Admin-Token`) |
 | POST | `/api/admin/venues/:id` | статус и тариф заведения |

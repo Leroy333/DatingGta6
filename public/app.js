@@ -154,19 +154,36 @@ function drawVenues(){
     e.addEventListener('click',ev=>{ev.stopPropagation();showVenue(v.id)});
     return mk(e,v.ll);
   });
+  sendImpressions();
 }
+// ---------- аналитика партнёров ----------
+const track=(id,kind)=>api('POST',`/api/venues/${encodeURIComponent(id)}/event`,{kind}).catch(()=>{});
+const seenToday=new Set(),ideaSeen=new Set();
+let impT;
+function sendImpressions(){
+  clearTimeout(impT);
+  impT=setTimeout(()=>{
+    if(!token||!R.venues)return;
+    const b=map.getBounds(),far=map.getZoom()<13;
+    const ids=R.venues.filter(v=>(!far||v.plan==='premium')&&b.contains(LL(v.ll))&&!seenToday.has(v.id)).map(v=>v.id);
+    if(!ids.length)return;
+    ids.forEach(id=>seenToday.add(id));
+    api('POST','/api/venues/impressions',{ids:ids.map(Number)}).catch(()=>ids.forEach(id=>seenToday.delete(id)));
+  },1200);
+}
+map.on('moveend',sendImpressions);
 const farZoom=()=>document.body.classList.toggle('far',map.getZoom()<13);
 map.on('zoom',farZoom);farZoom();
 function showVenue(id){
   const v=venueById(id);if(!v)return;
   const c=catOf(v);
   fly(v.ll,15.5);
-  api('POST',`/api/venues/${encodeURIComponent(v.id)}/view`).catch(()=>{});
+  track(v.id,'view');
   sheet(`<div class="qc partner"><span class="nq gold">${svg('star')} Партнёр</span><button class="x close" data-a="close" aria-label="Закрыть">✕</button>
   <div class="hd"><div class="let" style="width:56px;height:56px;background:${c.c};${v.logo?`background-image:${cssUrl(v.logo)}`:''}">${v.logo?'':svg(c.k).replace('<svg','<svg style="width:26px;height:26px;fill:#fff"')}</div><div><h3>${esc(v.name)}</h3><div class="ap"><b>${esc(c.n)}</b>${v.demo?'<span class="tag">демо</span>':''}</div></div></div>
   <div class="bd">${v.descr?`<p>${esc(v.descr)}</p>`:''}<div class="offer"><b>${svg('gift')} Для пар из приложения</b>${esc(v.offer)}${v.codes?`<small>За подтверждённый визит — +${R.bonus||20} респекта</small>`:''}</div></div>
   <div class="loc">${svg('pin')} ${esc(v.address||'Тюмень')}${distTxt(v.ll)?` · ${distTxt(v.ll)}`:''}</div>
-  <div class="ft row">${matches().length?`<button class="btn" data-a="venuemis" data-id="${esc(v.id)}">Позвать на свидание сюда</button>`:`<button class="btn" data-a="venuemis" data-id="${esc(v.id)}">Квест сюда</button>`}<button class="btn g" data-a="close">Закрыть</button></div></div>`,'venue',id);
+  <div class="ft row">${matches().length?`<button class="btn" data-a="venuemis" data-id="${esc(v.id)}">Позвать на свидание сюда</button>`:`<button class="btn" data-a="venuemis" data-id="${esc(v.id)}">Квест сюда</button>`}<a class="btn g" href="https://yandex.ru/maps/?rtext=~${v.lat},${v.lng}&rtt=pd" target="_blank" rel="noopener" data-a="route" data-id="${esc(v.id)}">Маршрут</a></div></div>`,'venue',id);
 }
 
 // ---------- заведения ----------
@@ -271,6 +288,7 @@ function missionForm(o={}){
 function formHtml(){
   const opts=matches().map(p=>`<option value="${esc(p.id)}" ${draft.to===p.id?'selected':''}>${esc(p.name)}</option>`).join('');
   const ideas=(R.venues||[]).filter(v=>v.ideas);
+  ideas.forEach(v=>{if(!ideaSeen.has(v.id)){ideaSeen.add(v.id);track(v.id,'idea_view')}});
   return `<div class="f"><label for="fTo">Кому</label><select id="fTo"><option value="">По ссылке (любому человеку)</option>${opts}</select></div>
   <div class="f"><label for="fTitle">Название</label><input id="fTitle" maxlength="60" value="${esc(draft.title||'')}" placeholder="Забери мою химчистку"></div>
   <div class="f"><label for="fDesc">Описание</label><textarea id="fDesc" maxlength="300" rows="1" placeholder="Пожааалуйста">${esc(draft.desc||'')}</textarea></div>
@@ -351,8 +369,9 @@ document.addEventListener('click',e=>{
   else if(a==='newmis'){closeSheet();missionForm(id?{to:id}:{})}
   else if(a==='poimis'){closeSheet();draft=null;missionForm({ll:poiSel.ll,place:poiSel.name,icon:MIS_ICONS.includes(poiSel.icon)?poiSel.icon:'heart'})}
   else if(a==='venue')showVenue(id);
-  else if(a==='venuemis'){closeSheet();draft=null;missionForm(venueDraft(id))}
-  else if(a==='idea'){syncDraft();Object.assign(draft,venueDraft(id));setPick(draft.ll);fly(draft.ll,16);openTab('missions',true)}
+  else if(a==='venuemis'){track(id,'cta');closeSheet();draft=null;missionForm(venueDraft(id))}
+  else if(a==='route')track(id,'route');
+  else if(a==='idea'){track(id,'idea_click');syncDraft();Object.assign(draft,venueDraft(id));setPick(draft.ll);fly(draft.ll,16);openTab('missions',true)}
   else if(a==='rew'){syncDraft();draft.reward=+b.dataset.n;openTab('missions',true)}
   else if(a==='ico'){syncDraft();draft.icon=b.dataset.k;draft.ll&&setPick(draft.ll);openTab('missions',true)}
   else if(a==='pick'){syncDraft();document.body.classList.add('picking')}
