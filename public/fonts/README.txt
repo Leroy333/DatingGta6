@@ -1,1 +1,0 @@
-GTA Russian Regular is a font based on Pricedown Regular designed by Ray Larabie (latin part) in 2004. Cyrillic part created by Peter Shadow in 2012.
