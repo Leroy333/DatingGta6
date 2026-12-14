@@ -197,6 +197,13 @@ body.picking #panel,body.picking #sheet{display:none}
 .opt svg{display:block;width:72px;height:90px;margin:0 auto 10px;fill:#ffd5e6}
 .opt[aria-checked=true] svg{fill:#fff}
 .pick.two .opt{text-align:center;padding:24px 12px}
+.opt.ph{position:relative;overflow:hidden;min-height:clamp(240px,38vh,340px);display:flex;align-items:flex-end;justify-content:center;padding:18px 10px;
+  background:linear-gradient(180deg,rgba(20,8,40,0) 45%,rgba(20,8,40,.92) 100%),var(--ph) var(--pos)/cover no-repeat,#2a0f4f}
+.opt.ph::after{content:"";position:absolute;inset:0;background:rgba(20,8,40,.35);transition:background .25s;pointer-events:none}
+.opt.ph:hover::after{background:rgba(20,8,40,.12)}
+.opt.ph[aria-checked=true]{background:linear-gradient(180deg,rgba(255,61,139,0) 40%,rgba(255,61,139,.75) 100%),var(--ph) var(--pos)/cover no-repeat}
+.opt.ph[aria-checked=true]::after{background:transparent}
+.opt.ph b{position:relative;z-index:1;font-size:26px;text-shadow:0 2px 0 #2a0f4f,0 0 12px rgba(0,0,0,.6)}
 .opt b{display:block;font:700 22px "GTA Russian",Oswald;text-transform:uppercase;font-style:italic}
 .opt small{color:rgba(255,255,255,.7);font-size:13px}
 .opt:focus-visible,.step:focus-visible,.sugg button:focus-visible,.onb-back:focus-visible{outline:3px solid #ffe27a;outline-offset:2px}
@@ -351,8 +358,8 @@ input,textarea,select,button{font-family:inherit}
         <p class="kicker">Персонаж</p><h2>Кто ты?</h2>
         <input type="hidden" id="oGender" value="">
         <div class="pick two" role="radiogroup" aria-label="Пол">
-          <button type="button" class="opt" role="radio" data-set="oGender" data-v="f"><svg viewBox="0 0 80 100" aria-hidden="true"><path d="M20 36c0-14 9-24 20-24s20 10 20 24c0 8-3 14-2 22l-10 4H32l-10-4c1-8-2-14-2-22z"/><path d="M26 66c-6 10-8 22-8 34h44c0-12-2-24-8-34-4 4-10 6-14 6s-10-2-14-6z"/></svg><b>Девушка</b></button>
-          <button type="button" class="opt" role="radio" data-set="oGender" data-v="m"><svg viewBox="0 0 80 100" aria-hidden="true"><path d="M26 34c0-12 6-20 14-20s14 8 14 20-6 22-14 22-14-10-14-22z"/><path d="M16 100c0-22 8-36 24-36s24 14 24 36z"/></svg><b>Парень</b></button>
+          <button type="button" class="opt ph" role="radio" data-set="oGender" data-v="f" style="--ph:url(img/lucia.jpg);--pos:50% 12%"><b>Девушка</b></button>
+          <button type="button" class="opt ph" role="radio" data-set="oGender" data-v="m" style="--ph:url(img/jason.jpg);--pos:45% 8%"><b>Парень</b></button>
         </div>
       </section>
 

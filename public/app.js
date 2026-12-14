@@ -399,7 +399,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.class
 let photo=null;
 // Свои фоны для слайдов: положите файлы в public/img/ и перечислите здесь, например ['img/onb-1.jpg','img/onb-2.jpg'].
 // Пока список пуст, фон — нарисованный закат.
-const ONB_PHOTOS=['img/lucia.jpg','img/jason.jpg'];
+const ONB_PHOTOS=[];
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),s=256,k=Math.max(s/img.width,s/img.height);c.width=c.height=s;c.getContext('2d').drawImage(img,(s-img.width*k)/2,(s-img.height*k)/2,img.width*k,img.height*k);res(c.toDataURL('image/jpeg',.82))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
 const showPhoto=()=>{const a=$('#onbAva');if(photo){a.style.backgroundImage=cssUrl(photo);a.textContent=''}};
 $('#onbFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{photo=await shrink(f);showPhoto()}catch(_){toast('Не удалось открыть фото')}};
