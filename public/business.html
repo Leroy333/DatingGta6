@@ -6,12 +6,12 @@
 <title>Миссии любви для бизнеса — Тюмень</title>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family="GTA Russian",Oswald:wght@500;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <link href="fonts.css" rel="stylesheet">
 <style>
 :root{--bg:#1d2140;--card:#272c47;--card2:#323857;--pink:#f06aa6;--pinkL:#f6a6c9;--gold:#ffcf4a;--teal:#2fd3bd;--mute:#a7aecb;--line:#3c4266}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:#fff;font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.55 "GTA Russian",Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"GTA Russian",Oswald,Impact,sans-serif;text-transform:uppercase;margin:0;line-height:1.05}
 a{color:var(--pinkL)}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -46,7 +46,7 @@ section>h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
 .plan .tag{align-self:flex-start;background:var(--gold);color:#262b45;font:700 12px "GTA Russian",Oswald;text-transform:uppercase;padding:2px 8px;margin-bottom:8px}
 .box{background:var(--card);padding:22px;border-top:3px solid var(--pink)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
-label{display:block;font:600 12px Inter;color:var(--mute);margin:16px 0 2px}
+label{display:block;font:600 12px "GTA Russian",Inter;color:var(--mute);margin:16px 0 2px}
 input,textarea,select{width:100%;background:transparent;border:0;border-bottom:1.5px solid rgba(255,255,255,.16);border-radius:0;padding:8px 0 10px;font-size:17px;outline:none;-webkit-appearance:none;appearance:none}
 input:focus,textarea:focus,select:focus{border-bottom-color:var(--pink);box-shadow:0 1px 0 var(--pink)}
 input::placeholder,textarea::placeholder{color:rgba(255,255,255,.28)}
@@ -60,7 +60,7 @@ textarea{resize:vertical;min-height:60px}
 .sr{position:absolute;width:1px;height:1px;opacity:0}
 .planpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
 .planpick button{background:#1c2038;border:1px solid var(--line);padding:8px;min-height:52px;cursor:pointer;color:#fff;font:700 14px "GTA Russian",Oswald;text-transform:uppercase}
-.planpick button small{display:block;font:600 12px Inter;color:var(--mute);text-transform:none}
+.planpick button small{display:block;font:600 12px "GTA Russian",Inter;color:var(--mute);text-transform:none}
 .planpick button.on{border-color:var(--gold);background:rgba(255,207,74,.12)}
 /* dashboard */
 .status{display:inline-block;font:700 13px "GTA Russian",Oswald;text-transform:uppercase;padding:3px 10px}
@@ -97,7 +97,7 @@ details{margin-top:16px}summary{cursor:pointer;font:700 16px "GTA Russian",Oswal
 .dhead .sp{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .btn.sm{min-height:40px;padding:8px 14px;font-size:14px}
 .chips{display:flex;gap:4px;flex-wrap:wrap}
-.chips button{background:#1c2038;border:1px solid var(--line);color:var(--mute);padding:6px 12px;min-height:36px;font:600 13px Inter;cursor:pointer}
+.chips button{background:#1c2038;border:1px solid var(--line);color:var(--mute);padding:6px 12px;min-height:36px;font:600 13px "GTA Russian",Inter;cursor:pointer}
 .chips button.on{border-color:var(--gold);color:#fff;background:rgba(255,207,74,.12)}
 .box{margin-top:16px}
 .box h3{font-size:20px;margin-bottom:10px}
@@ -143,6 +143,7 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:13px}
 *::-webkit-scrollbar-thumb:active{background:#f6a6c9;background-clip:padding-box}
 *::-webkit-scrollbar-button,*::-webkit-scrollbar-corner{display:none;background:transparent}
 @supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:#f06aa6 rgba(17,20,43,.55)}}
+input,textarea,select,button{font-family:inherit}
 </style>
 </head>
 <body>
