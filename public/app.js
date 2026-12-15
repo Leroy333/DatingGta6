@@ -181,8 +181,8 @@ function showVenue(id){
   fly(v.ll,15.5);
   track(v.id,'view');
   sheet(`<div class="qc partner"><span class="nq gold">${svg('star')} Партнёр</span><button class="x close" data-a="close" aria-label="Закрыть">✕</button>
-  <div class="hd"><div class="let" style="width:56px;height:56px;background:${c.c};${v.logo?`background-image:${cssUrl(v.logo)}`:''}">${v.logo?'':svg(c.k).replace('<svg','<svg style="width:26px;height:26px;fill:#fff"')}</div><div><h3>${esc(v.name)}</h3><div class="ap"><b>${esc(c.n)}</b>${v.demo?'<span class="tag">демо</span>':''}</div></div></div>
-  <div class="bd">${v.descr?`<p>${esc(v.descr)}</p>`:''}<div class="offer"><b>${svg('gift')} Для пар из приложения</b>${esc(v.offer)}${v.codes?`<small>За подтверждённый визит — +${R.bonus||20} респекта</small>`:''}</div></div>
+  <div class="hd"><div class="let" style="width:56px;height:56px;background-color:${c.c};${v.logo?`background-image:${cssUrl(v.logo)}`:''}">${v.logo?'':svg(c.k).replace('<svg','<svg style="width:26px;height:26px;fill:#fff"')}</div><div><h3>${esc(v.name)}</h3><div class="ap"><b>${esc(c.n)}</b>${v.demo?'<span class="tag">демо</span>':''}</div></div></div>
+  <div class="bd">${v.descr?`<p>${esc(v.descr)}</p>`:''}${v.offer||v.codes?`<div class="offer"><b>${svg('gift')} Для пар из приложения</b>${esc(v.offer)}${v.codes?`<small>За подтверждённый визит — +${R.bonus||20} респекта</small>`:''}</div>`:''}</div>
   <div class="loc">${svg('pin')} ${esc(v.address||'Тюмень')}${distTxt(v.ll)?` · ${distTxt(v.ll)}`:''}</div>
   <div class="ft row">${matches().length?`<button class="btn" data-a="venuemis" data-id="${esc(v.id)}">Позвать на свидание сюда</button>`:`<button class="btn" data-a="venuemis" data-id="${esc(v.id)}">Квест сюда</button>`}<a class="btn g" href="https://yandex.ru/maps/?rtext=~${v.lat},${v.lng}&rtt=pd" target="_blank" rel="noopener" data-a="route" data-id="${esc(v.id)}">Маршрут</a></div></div>`,'venue',id);
 }

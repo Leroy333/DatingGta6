@@ -87,11 +87,11 @@ function venueEl(v){
   const c=CATS.find(x=>x.k===v.category)||CATS[0];
   const d=document.createElement('div');
   d.className='vm'+(v.plan==='premium'?' top':'');
-  d.innerHTML=`<div class="vm-c" style="background:${c.c}${v.logo?`;background-image:${cssUrl(v.logo)}`:''}">${v.logo?'':svg(c.k)}</div><div class="vm-s">${svg('star')}</div><div class="vm-n">${esc(v.name)}</div>`;
+  d.innerHTML=`<div class="vm-c" style="background-color:${c.c}${v.logo?`;background-image:${cssUrl(v.logo)}`:''}">${v.logo?'':svg(c.k)}</div><div class="vm-s">${svg('star')}</div><div class="vm-n">${esc(v.name)}</div>`;
   return d;
 }
 function shrinkImage(file,size=256){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),k=Math.max(size/img.width,size/img.height);c.width=c.height=size;c.getContext('2d').drawImage(img,(size-img.width*k)/2,(size-img.height*k)/2,img.width*k,img.height*k);res(c.toDataURL('image/jpeg',.82))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
-const VENUE_CSS=`.vm{position:relative;width:52px;height:52px;cursor:pointer}
+const VENUE_CSS=`.vm{width:52px;height:52px;cursor:pointer}
 .vm-c{width:52px;height:52px;border-radius:50%;border:4px solid #ffcf4a;box-shadow:0 0 0 2.5px #262b45,0 0 18px rgba(255,207,74,.8);display:grid;place-items:center;background-size:cover;background-position:center}
 .vm-c svg{width:24px;height:24px;fill:#fff}
 .vm-s{position:absolute;right:-4px;top:-4px;width:22px;height:22px;border-radius:50%;background:#ffcf4a;border:2px solid #262b45;display:grid;place-items:center}

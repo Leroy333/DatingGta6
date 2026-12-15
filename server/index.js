@@ -2,8 +2,9 @@ import express from 'express';
 import pg from 'pg';
 import crypto from 'node:crypto';
 import path from 'node:path';
+import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { DEMO_PEOPLE, DEMO_TASKS, DEMO_VENUES, DEMO_VIP } from './seed.js';
+import { DEMO_PEOPLE, DEMO_TASKS, DEMO_VENUES, DEMO_VIP, PARTNER_VENUES } from './seed.js';
 import { PLANS, VENUE_CATS } from './plans.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -121,6 +122,15 @@ async function migrate() {
         [v.name, v.category, v.descr, v.address, v.offer, v.lat, v.lng, v.plan]);
     }
     console.log(`seeded ${DEMO_VENUES.length} demo venues`);
+  }
+  for (const v of PARTNER_VENUES) {
+    const { rows: [has] } = await q('select 1 from venues where name=$1', [v.name]);
+    if (has) continue;
+    const logo = v.logo ? `data:image/jpeg;base64,${(await fs.readFile(path.join(PUBLIC_DIR, 'img', v.logo))).toString('base64')}` : null;
+    const token = crypto.randomBytes(24).toString('base64url');
+    await q(`insert into venues(owner_token,name,category,descr,address,offer,logo,lat,lng,plan,status) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'active')`,
+      [token, v.name, v.category, v.descr, v.address, v.offer, logo, v.lat, v.lng, v.plan]);
+    console.log(`added partner «${v.name}», cabinet key: ${token}`);
   }
   const { rows } = await q('select count(*)::int n from users where is_demo');
   if (!rows[0].n) {
